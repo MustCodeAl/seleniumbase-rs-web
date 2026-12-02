@@ -270,7 +270,7 @@ async fn extract_markdown(payload: web::Json<ExtractRequest>) -> impl Responder 
 
     if let Some(ref url) = payload.url {
         let sample_md = format!(
-            "# Extracted Content: {}\n\n- HTML converted via seleniumbase-rs-plugin-extractor\n- Engine: Pure CDP v0.10.0\n\n```rust\nlet html = page.content().await?;\nlet md = html_to_markdown(&html);\n```",
+            "# Extracted Content: {}\n\n- HTML converted via seleniumbase-rs-plugin-extractor\n- Engine: Pure CDP v0.15.0\n\n```rust\nlet html = page.content().await?;\nlet md = html_to_markdown(&html);\n```",
             url
         );
         return HttpResponse::Ok().json(ExtractResponse {

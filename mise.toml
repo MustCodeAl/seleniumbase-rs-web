@@ -2,29 +2,51 @@
 # (.gitlab-ci.yml), one cargo command at a time (an 8 GB machine); run it on the exact commit of a
 # release branch before its pull request.
 
+[tools]
+# Plain tool versions (no `[env]`, no `components` table) so mise needs no trust prompt.
+rust = "1.100"
+cargo-deny = "0.20"
+bun = "latest"
+node = "lts"
+
 [tasks.fmt]
 description = "Formatting check"
 run = "cargo fmt --all -- --check"
 
 [tasks.lint]
 description = "Clippy (-D warnings)"
-env = { CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0" }
+env = { CARGO_BUILD_JOBS = "2", CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0" }
 run = "cargo clippy --all-targets -- -D warnings"
 
 [tasks.test]
 description = "Tests"
-env = { CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0" }
+env = { CARGO_BUILD_JOBS = "2", CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0" }
 run = "cargo test"
+
+[tasks.doc]
+description = "Rustdoc with warnings as errors"
+env = { CARGO_BUILD_JOBS = "2", CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0", RUSTDOCFLAGS = "-D warnings" }
+run = "cargo doc --no-deps"
 
 [tasks.typecheck]
 description = "The front end type-checks (tsc --noEmit, through Bun)"
 run = "bun run typecheck"
 
+[tasks.deny]
+description = "Dependency policy (licenses, bans, advisories, sources)"
+run = "cargo deny --all-features check"
+
+[tasks.audit]
+description = "RustSec advisories"
+run = "cargo audit"
+
 [tasks.gate]
-description = "fmt, lint, test and typecheck, one after the other"
+description = "fmt, lint, test, doc, typecheck and deny, one after the other"
 run = [
   { task = "fmt" },
   { task = "lint" },
   { task = "test" },
+  { task = "doc" },
   { task = "typecheck" },
+  { task = "deny" },
 ]
