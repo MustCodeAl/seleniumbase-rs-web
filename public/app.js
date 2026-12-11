@@ -1,9 +1,4 @@
-/**
- * SeleniumBase-RS Web Studio Controller
- * Production TypeScript Implementation for Browser Automation, AI Extraction, Code Conversion,
- * BiDi Network Streaming, and Multi-Account Session Isolation.
- * Types synchronized with Rust backend via tsync.
- */
+// Web Studio controller; API types are generated from src/main.rs via tsync.
 class SeleniumBaseWebStudio {
     state = {
         currentTab: 'studio',
@@ -64,7 +59,6 @@ class SeleniumBaseWebStudio {
         this.initNetwork();
         this.initMultiLogin();
     }
-    // --- Navigation & Tab Switching ---
     initNavigation() {
         const navItems = document.querySelectorAll('.nav-item');
         const tabHeading = document.getElementById('tab-heading');
@@ -118,7 +112,6 @@ class SeleniumBaseWebStudio {
             document.body.classList.toggle('light-theme');
         });
     }
-    // --- TAB 1: Browser Studio ---
     initStudio() {
         const urlInput = document.getElementById('studio-url');
         const engineSelect = document.getElementById('studio-engine');
@@ -198,7 +191,6 @@ class SeleniumBaseWebStudio {
               </div>
             </div>`;
                 }
-                // Emit realistic BiDi network traffic events
                 this.simulateBiDiTraffic(url);
             }
             catch (err) {
@@ -276,7 +268,6 @@ class SeleniumBaseWebStudio {
         logs.appendChild(entry);
         logs.scrollTop = logs.scrollHeight;
     }
-    // --- TAB 2: AI Web Extractor ---
     initExtractor() {
         const urlInput = document.getElementById('extract-url');
         const btnMarkdown = document.getElementById('btn-extract-markdown');
@@ -315,7 +306,6 @@ class SeleniumBaseWebStudio {
                     mdOutput.textContent = mdText;
                 if (jsonOutput)
                     jsonOutput.textContent = JSON.stringify(data.tables || data, null, 2);
-                // Token estimation telemetry
                 const estimatedHtmlTokens = Math.max(14800, Math.round(url.length * 360));
                 const estimatedMdTokens = Math.round(mdText.length / 4);
                 const savedPct = Math.max(1, Math.min(96, Math.round(((estimatedHtmlTokens - estimatedMdTokens) / estimatedHtmlTokens) * 100)));
@@ -367,7 +357,6 @@ class SeleniumBaseWebStudio {
             });
         });
     }
-    // --- TAB 3: Code Converter ---
     initConverter() {
         const input = document.getElementById('converter-input');
         const output = document.getElementById('converter-output');
@@ -492,7 +481,6 @@ test('navigate and verify text', async ({ page }) => {
             });
         });
     }
-    // --- TAB 4: Crawler ---
     initCrawler() {
         const urlInput = document.getElementById('crawler-start-url');
         const depthInput = document.getElementById('crawler-max-depth');
@@ -549,7 +537,6 @@ test('navigate and verify text', async ({ page }) => {
             }
         });
     }
-    // --- TAB 5: BiDi Network & HAR Stream ---
     initNetwork() {
         const btnToggle = document.getElementById('btn-toggle-stream');
         const btnClear = document.getElementById('btn-clear-network');
@@ -649,7 +636,6 @@ test('navigate and verify text', async ({ page }) => {
         </tr>`)
             .join('');
     }
-    // --- TAB 6: Multi-Account Sessions Orchestrator ---
     initMultiLogin() {
         this.renderWebStepperDeck();
         const btnLaunch = document.getElementById('btn-web-multilogin-run');
@@ -667,16 +653,13 @@ test('navigate and verify text', async ({ page }) => {
                 statusBadge.textContent = 'Running';
                 statusBadge.className = 'badge badge-warning';
             }
-            // Step-by-step state machine execution
             const stepNames = ['Lease', 'Fingerprint', 'Navigate', 'Credentials', 'Isolated'];
-            // Reset personas
             this.personas.forEach((p) => {
                 p.status = 'running';
                 p.currentStep = 1;
                 p.elapsedMs = 0;
             });
             this.renderWebStepperDeck();
-            // Step progression
             for (let step = 1; step <= 4; step++) {
                 await new Promise((r) => setTimeout(r, 220));
                 this.personas.forEach((p) => {
@@ -685,7 +668,6 @@ test('navigate and verify text', async ({ page }) => {
                 });
                 this.renderWebStepperDeck();
             }
-            // Backend API call
             const req = {
                 url,
                 accounts: this.personas.map((p) => ({
@@ -703,7 +685,6 @@ test('navigate and verify text', async ({ page }) => {
                 if (!res.ok)
                     throw new Error(await res.text());
                 const data = await res.json();
-                // Update personas with actual context IDs and cookies
                 data.sessions.forEach((s) => {
                     const match = this.personas.find((p) => p.username === s.username);
                     if (match) {
@@ -722,7 +703,6 @@ test('navigate and verify text', async ({ page }) => {
                 }
                 if (isolationBox)
                     isolationBox.style.display = 'block';
-                // Update persona status badges in table
                 const b1 = document.getElementById('web-pstatus-1');
                 const b2 = document.getElementById('web-pstatus-2');
                 const b3 = document.getElementById('web-pstatus-3');
@@ -828,7 +808,6 @@ test('navigate and verify text', async ({ page }) => {
         ];
         tbody.innerHTML = pairs
             .map(({ a, b }) => {
-            // Compute token intersection
             const aTokens = new Set(a.cookies.map((c) => c.value));
             const shared = b.cookies.filter((c) => aTokens.has(c.value));
             return `
@@ -846,7 +825,6 @@ test('navigate and verify text', async ({ page }) => {
         return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 }
-// Bootstrap on DOM Ready
 document.addEventListener('DOMContentLoaded', () => {
     new SeleniumBaseWebStudio();
 });
