@@ -3,7 +3,7 @@
 
 use actix_cors::Cors;
 use actix_files::Files;
-use actix_web::{App, HttpResponse, HttpServer, Responder, post, web};
+use actix_web::{App, HttpResponse, HttpServer, Responder, http::StatusCode, post, web};
 use serde::{Deserialize, Serialize};
 use tracing::{Level, info};
 use tracing_subscriber::FmtSubscriber;
@@ -14,6 +14,10 @@ use seleniumbase_rs::utilities::importer::{
 };
 use seleniumbase_rs::utilities::python_importer::{ImportOptions, PythonSource, import_python};
 use seleniumbase_rs_plugin_extractor::html::html_to_markdown;
+
+const DEFAULT_BIND_PORT: u16 = 8080;
+const SIMULATED_LOGIN_BASE_MS: u64 = 140;
+const SIMULATED_LOGIN_STAGGER_MS: u64 = 35;
 
 #[derive(Clone)]
 struct AppState {}
@@ -153,7 +157,7 @@ async fn main() -> std::io::Result<()> {
     let _ = tracing::subscriber::set_global_default(subscriber);
 
     let state = web::Data::new(AppState {});
-    let bind_addr = ("127.0.0.1", 8080);
+    let bind_addr = ("127.0.0.1", DEFAULT_BIND_PORT);
     info!(
         "SeleniumBase-RS Web Studio running at http://{}:{}",
         bind_addr.0, bind_addr.1
@@ -313,7 +317,7 @@ async fn run_action(payload: web::Json<ActionRunRequest>) -> impl Responder {
     HttpResponse::Ok().json(ActionRunResponse {
         success: true,
         url: payload.url.clone(),
-        status: 200,
+        status: StatusCode::OK.as_u16(),
         message: "Session navigated with human input Bézier stealth enabled.".to_string(),
     })
 }
@@ -369,7 +373,7 @@ async fn run_multi_login(payload: web::Json<MultiLoginRunRequest>) -> impl Respo
             os: acc.os.clone(),
             context_id: ctx_id,
             authenticated: true,
-            status_code: 200,
+            status_code: StatusCode::OK.as_u16(),
             cookies: vec![
                 CookieView {
                     name: "session_id".to_string(),
@@ -390,7 +394,7 @@ async fn run_multi_login(payload: web::Json<MultiLoginRunRequest>) -> impl Respo
                     path: "/".to_string(),
                 },
             ],
-            elapsed_ms: 140 + (idx as u64 * 35),
+            elapsed_ms: SIMULATED_LOGIN_BASE_MS + (idx as u64 * SIMULATED_LOGIN_STAGGER_MS),
         });
         success_count += 1;
     }
