@@ -1,6 +1,6 @@
 [package]
 name = "seleniumbase-rs-web"
-version = "0.16.1"
+version = "0.16.5"
 edition = "2024"
 license = "MIT"
 description = "Web front end and interactive automation studio for seleniumbase-rs."
@@ -8,7 +8,7 @@ repository = "https://github.com/MustCodeAl/seleniumbase-rs"
 publish = false
 
 [dependencies]
-seleniumbase-rs = { version = "0.16.1", git = "https://github.com/MustCodeAl/seleniumbase-rs", branch = "main", features = ["cli"] }
+seleniumbase-rs = { version = "0.16.5", git = "https://github.com/MustCodeAl/seleniumbase-rs", branch = "main", features = ["cli"] }
 seleniumbase-rs-plugin-extractor = { git = "https://github.com/MustCodeAl/seleniumbase-rs-plugins", branch = "main" }
 tokio = { version = "1.40", features = ["full"] }
 actix-web = { version = "4", default-features = false, features = ["macros", "compress-brotli", "compress-gzip", "compress-zstd"] }
