@@ -6,6 +6,7 @@
 # Plain tool versions (no `[env]`, no `components` table) so mise needs no trust prompt.
 rust = "1.100"
 cargo-deny = "0.20"
+cargo-nextest = "0.9"
 bun = "latest"
 node = "lts"
 
@@ -18,10 +19,14 @@ description = "Clippy (-D warnings)"
 env = { CARGO_BUILD_JOBS = "2", CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0" }
 run = "cargo clippy --all-targets -- -D warnings"
 
-[tasks.test]
-description = "Tests"
+[tasks.nextest]
+description = "Nextest"
 env = { CARGO_BUILD_JOBS = "2", CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0" }
-run = "cargo test"
+run = "cargo nextest run --no-tests=pass"
+
+[tasks.test]
+description = "Tests (via nextest)"
+run = [{ task = "nextest" }]
 
 [tasks.doc]
 description = "Rustdoc with warnings as errors"
@@ -41,12 +46,16 @@ description = "RustSec advisories"
 run = "cargo audit"
 
 [tasks.gate]
-description = "fmt, lint, test, doc, typecheck and deny, one after the other"
+description = "fmt, lint, nextest, doc, typecheck and deny, one after the other"
 run = [
   { task = "fmt" },
   { task = "lint" },
-  { task = "test" },
+  { task = "nextest" },
   { task = "doc" },
   { task = "typecheck" },
   { task = "deny" },
 ]
+
+[tasks.nextest-gate]
+description = "Alias for gate using cargo-nextest"
+run = [{ task = "gate" }]
