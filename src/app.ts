@@ -3,18 +3,14 @@
 import type {
   ConvertRequest,
   ConvertResponse,
-  DiagnosticView,
   ExtractRequest,
   ExtractResponse,
-  TableView,
   ActionRunRequest,
   ActionRunResponse,
   CrawlerRequest,
   CrawlerResponse,
-  MultiLoginAccountRequest,
   MultiLoginRunRequest,
   MultiLoginRunResponse,
-  MultiLoginSessionResult,
   CookieView,
 } from './types.js';
 

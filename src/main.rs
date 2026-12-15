@@ -20,7 +20,7 @@ const SIMULATED_LOGIN_BASE_MS: u64 = 140;
 const SIMULATED_LOGIN_STAGGER_MS: u64 = 35;
 
 #[derive(Clone)]
-struct AppState {}
+struct AppState;
 
 #[tsync]
 #[derive(Deserialize, Serialize)]
@@ -156,7 +156,7 @@ async fn main() -> std::io::Result<()> {
         .finish();
     let _ = tracing::subscriber::set_global_default(subscriber);
 
-    let state = web::Data::new(AppState {});
+    let state = web::Data::new(AppState);
     let bind_addr = ("127.0.0.1", DEFAULT_BIND_PORT);
     info!(
         "SeleniumBase-RS Web Studio running at http://{}:{}",
@@ -274,7 +274,7 @@ async fn extract_markdown(payload: web::Json<ExtractRequest>) -> impl Responder 
 
     if let Some(ref url) = payload.url {
         let sample_md = format!(
-            "# Extracted Content: {}\n\n- HTML converted via seleniumbase-rs-plugin-extractor\n- Engine: Pure CDP v0.15.0\n\n```rust\nlet html = page.content().await?;\nlet md = html_to_markdown(&html);\n```",
+            "# Extracted Content: {}\n\n- HTML converted via seleniumbase-rs-plugin-extractor\n- Engine: Pure CDP v0.17.0\n\n```rust\nlet html = page.content().await?;\nlet md = html_to_markdown(&html);\n```",
             url
         );
         return HttpResponse::Ok().json(ExtractResponse {

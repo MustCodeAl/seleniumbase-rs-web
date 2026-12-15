@@ -6,6 +6,7 @@
 # Plain tool versions (no `[env]`, no `components` table) so mise needs no trust prompt.
 rust = "1.100"
 cargo-deny = "0.20"
+cargo-nextest = "0.9"
 bun = "latest"
 node = "lts"
 
@@ -13,15 +14,33 @@ node = "lts"
 description = "Formatting check"
 run = "cargo fmt --all -- --check"
 
+[tasks.fmt-fix]
+description = "Auto-format all Rust files"
+run = "cargo fmt --all"
+
 [tasks.lint]
 description = "Clippy (-D warnings)"
 env = { CARGO_BUILD_JOBS = "2", CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0" }
 run = "cargo clippy --all-targets -- -D warnings"
 
+[tasks.nextest]
+description = "Nextest"
+env = { CARGO_BUILD_JOBS = "2", CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0", MBX_SCHEDULER_TESTS = "1" }
+run = "cargo nextest run --no-tests=pass"
+
+[tasks.coverage]
+description = "Run test coverage with cargo-llvm-cov + cargo-nextest"
+env = { CARGO_BUILD_JOBS = "2", CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0", MBX_SCHEDULER_TESTS = "1" }
+run = "cargo llvm-cov nextest"
+
+[tasks.mutants]
+description = "Run mutation testing with cargo-mutants + cargo-nextest"
+env = { CARGO_BUILD_JOBS = "2", CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0", MBX_SCHEDULER_TESTS = "1" }
+run = "cargo mutants --test-tool=nextest"
+
 [tasks.test]
-description = "Tests"
-env = { CARGO_BUILD_JOBS = "2", CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0" }
-run = "cargo test"
+description = "Tests (via nextest)"
+run = [{ task = "nextest" }]
 
 [tasks.doc]
 description = "Rustdoc with warnings as errors"
@@ -32,6 +51,14 @@ run = "cargo doc --no-deps"
 description = "The front end type-checks (tsc --noEmit, through Bun)"
 run = "bun run typecheck"
 
+[tasks.build]
+description = "Build frontend bundle and Rust binary"
+env = { CARGO_BUILD_JOBS = "2", CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0" }
+run = [
+  "bun run build",
+  "cargo build",
+]
+
 [tasks.deny]
 description = "Dependency policy (licenses, bans, advisories, sources)"
 run = "cargo deny --all-features check"
@@ -40,13 +67,30 @@ run = "cargo deny --all-features check"
 description = "RustSec advisories"
 run = "cargo audit"
 
+[tasks.audit-js]
+description = "Audit frontend JavaScript/TypeScript dependencies through Bun"
+run = "bun audit"
+
+[tasks.deslopfy]
+description = "Run cargo-deslopfy static hygiene audit"
+run = "cargo deslopfy"
+
 [tasks.gate]
-description = "fmt, lint, test, doc, typecheck and deny, one after the other"
+description = "fmt, lint, nextest, doc, typecheck, deny, and deslopfy, one after the other"
 run = [
   { task = "fmt" },
   { task = "lint" },
-  { task = "test" },
+  { task = "nextest" },
   { task = "doc" },
   { task = "typecheck" },
   { task = "deny" },
+  { task = "deslopfy" },
 ]
+
+[tasks.gate-release]
+description = "Full release gate for seleniumbase-rs-web"
+run = [{ task = "gate" }]
+
+[tasks.nextest-gate]
+description = "Alias for gate using cargo-nextest"
+run = [{ task = "gate" }]
