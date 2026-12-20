@@ -2229,8 +2229,8 @@ dependencies = [
 
 [[package]]
 name = "seleniumbase-rs"
-version = "0.17.0"
-source = "git+https://github.com/MustCodeAl/seleniumbase-rs?branch=main#be7a3baf688f15a3874ec8e96e897200aed365cc"
+version = "0.17.6"
+source = "git+https://github.com/MustCodeAl/seleniumbase-rs?branch=main#323ecdc7202b1810fc318bfa2e22bab3e529d5a1"
 dependencies = [
  "anstream",
  "argon2",
@@ -2306,7 +2306,6 @@ dependencies = [
  "seleniumbase-rs-plugin-extractor",
  "serde",
  "serde_json",
- "tokio",
  "tracing",
  "tracing-subscriber",
  "tsync",
