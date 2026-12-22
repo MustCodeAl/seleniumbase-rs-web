@@ -2229,8 +2229,8 @@ dependencies = [
 
 [[package]]
 name = "seleniumbase-rs"
-version = "0.17.6"
-source = "git+https://github.com/MustCodeAl/seleniumbase-rs?branch=main#323ecdc7202b1810fc318bfa2e22bab3e529d5a1"
+version = "0.17.7"
+source = "git+https://github.com/MustCodeAl/seleniumbase-rs?branch=main#bce874b6888536b8d3995b77a54fd95abce434d7"
 dependencies = [
  "anstream",
  "argon2",
@@ -2273,8 +2273,8 @@ dependencies = [
 
 [[package]]
 name = "seleniumbase-rs-plugin"
-version = "0.14.0"
-source = "git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?branch=main#8b9461df96cc701c6e069ceb505c38053e60a83d"
+version = "0.14.2"
+source = "git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?branch=main#d0dedfaf8f2400915430399d808dc24cface8b02"
 dependencies = [
  "async-trait",
  "serde",
@@ -2284,8 +2284,8 @@ dependencies = [
 
 [[package]]
 name = "seleniumbase-rs-plugin-extractor"
-version = "0.14.0"
-source = "git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?branch=main#8b9461df96cc701c6e069ceb505c38053e60a83d"
+version = "0.14.2"
+source = "git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?branch=main#d0dedfaf8f2400915430399d808dc24cface8b02"
 dependencies = [
  "scraper",
  "seleniumbase-rs-plugin",
