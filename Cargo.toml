@@ -8,7 +8,7 @@ repository = "https://github.com/MustCodeAl/seleniumbase-rs"
 publish = false
 
 [dependencies]
-seleniumbase-rs = { version = "0.17.6", git = "https://github.com/MustCodeAl/seleniumbase-rs", branch = "main", features = ["cli"] }
+seleniumbase-rs = { version = "0.17.7", git = "https://github.com/MustCodeAl/seleniumbase-rs", branch = "main", features = ["cli"] }
 seleniumbase-rs-plugin-extractor = { git = "https://github.com/MustCodeAl/seleniumbase-rs-plugins", branch = "main" }
 actix-web = { version = "4", default-features = false, features = ["macros", "compress-brotli", "compress-gzip", "compress-zstd"] }
 actix-files = "0.7"
