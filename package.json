@@ -1,6 +1,6 @@
 {
   "name": "seleniumbase-rs-web",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "Interactive Web Studio & GUI for seleniumbase-rs",
   "type": "module",
   "scripts": {

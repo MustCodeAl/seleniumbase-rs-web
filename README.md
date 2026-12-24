@@ -1,18 +1,18 @@
 # seleniumbase-rs-web
 
-Web front end and automation studio for [seleniumbase-rs](https://github.com/MustCodeAl/seleniumbase-rs). Provides an Actix-web API server and TypeScript UI for browser automation management, session inspection, and live CDP event streaming.
+Web front end and interactive automation studio for [seleniumbase-rs](https://github.com/MustCodeAl/seleniumbase-rs). Provides an Actix-Web API server backed by `sb_cdp`, `utilities::importer`, and `seleniumbase-rs-plugin-extractor`, plus a TypeScript UI for live session management, step execution, HTML extraction, crawling, network inspection, and isolated multi-account runs.
 
 ## Setup
 
-Requires Rust 1.100+ and Node.js 20+.
+Requires Rust 1.100+ and [Bun](https://bun.sh/) (or Node.js 20+).
 
 ```bash
 # Backend
 cargo build --release
 
 # Frontend
-npm install
-npm run build
+bun install
+bun run build
 ```
 
 ## Running
@@ -21,20 +21,47 @@ npm run build
 cargo run --release
 ```
 
-The server starts on `http://localhost:8080` by default. Set `SB_WEB_PORT` to override.
+The server binds to `http://127.0.0.1:8080` by default and serves static assets from `./public`.
+
+### Environment Variables
+
+| Variable | Default | Description |
+|----------|---------|-------------|
+| `SB_WEB_HOST` | `127.0.0.1` | Bind host address |
+| `SB_WEB_PORT` | `8080` | Bind TCP port (`1`–`65535`) |
+| `SB_WEB_ALLOW_LOCAL_URLS` | `false` | Set to `1` or `true` to allow loopback/private/local target URLs (disabled by default for SSRF protection) |
 
 ## API
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `GET` | `/api/sessions` | List active browser sessions |
-| `POST` | `/api/sessions` | Start a new session |
-| `DELETE` | `/api/sessions/:id` | Close a session |
-| `GET` | `/api/sessions/:id/cdp` | WebSocket CDP proxy |
+| `GET` | `/api/health` | Server health, engine status, and active session count |
+| `GET` | `/api/sessions` | List active managed `sb_cdp` browser sessions |
+| `POST` | `/api/sessions` | Launch a new managed `sb_cdp` browser session |
+| `DELETE` | `/api/sessions/{id}` | Close and remove a managed session |
+| `GET` | `/api/sessions/{id}/network` | Fetch captured CDP network events for a session |
+| `GET` | `/api/network/events` | Fetch captured CDP network events for the active (or `?session_id=`) session |
+| `POST` | `/api/importer/convert` | Convert Python Selenium/SeleniumBase, Playwright, or Puppeteer scripts to Rust |
+| `POST` | `/api/extract/markdown` | Convert HTML or a live `sb_cdp` page to LLM-ready Markdown |
+| `POST` | `/api/extract/tables` | Parse `<table>` elements from HTML or a live `sb_cdp` page |
+| `POST` | `/api/extract/metadata` | Extract `<head>`, OpenGraph, and Twitter metadata from HTML or a live `sb_cdp` page |
+| `POST` | `/api/actions/run` | Launch or reuse a managed `sb_cdp` session, navigate, and run a selector step action |
+| `POST` | `/api/actions/screenshot` | Capture a PNG screenshot into `latest_logs/` and return base64 preview data |
+| `POST` | `/api/actions/solve-captcha` | Run `Page::solve_captcha_with` on the active session or target URL |
+| `POST` | `/api/crawler/start` | Breadth-first `sb_cdp` crawl (bounded `max_pages` <= 20, optional `same_origin`) |
+| `POST` | `/api/multi-login/run` | Run concurrent isolated `BrowserContext` sessions and inspect real cookies |
 
 ## Development
 
 ```bash
-cargo watch -x run &
-npm run dev
+# Regenerate TypeScript API types from src/main.rs
+bun run tsync
+
+# Type-check and build frontend assets into public/
+bun run typecheck
+bun run build
+
+# Format and static hygiene checks
+rustfmt --edition 2024 --check src/*.rs
+unsloppy check --severity error
 ```
