@@ -13,7 +13,7 @@
       <div class="brand">
         <div class="brand-text">
           <h2>SeleniumBase-RS</h2>
-          <span class="version-label">v0.18.0 Studio</span>
+          <span class="version-label">v0.18.1 Studio</span>
         </div>
       </div>
 
@@ -32,9 +32,6 @@
         </button>
         <button class="nav-item" data-tab="network">
           BiDi &amp; HAR Stream
-        </button>
-        <button class="nav-item" data-tab="multilogin">
-          Multi-Account Sessions
         </button>
       </nav>
 
@@ -439,126 +436,6 @@ class MyTest(BaseCase):
           <h4 class="mt-4 mb-2">Live Console &amp; Log Events (<code>log.entryAdded</code>)</h4>
           <div class="log-stream" id="network-log-stream">
             <div class="log-entry">No browser console/log events captured yet.</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- TAB 6: MULTI-ACCOUNT SESSIONS -->
-      <section class="tab-pane" id="pane-multilogin">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h3>Multi-Account Concurrent Login Orchestrator</h3>
-              <p class="section-desc" style="margin-bottom: 0;">
-                Execute simultaneous authenticated sessions across isolated browser contexts with cryptographic separation and zero cookie leakage.
-              </p>
-            </div>
-            <button class="btn btn-primary" id="btn-web-multilogin-run">Launch Concurrent Sessions</button>
-          </div>
-
-          <div class="form-row mt-3">
-            <div class="form-group flex-grow">
-              <label for="web-ml-url">Portal Target URL</label>
-              <input type="url" id="web-ml-url" class="form-input font-mono" value="https://seleniumbase.io/simple/login">
-            </div>
-            <div class="form-group" style="width: 180px;">
-              <label for="web-ml-engine">Engine Mode</label>
-              <select id="web-ml-engine" class="form-select">
-                <option value="cdp" selected>Pure CDP (Pool)</option>
-                <option value="uc">UC Stealth</option>
-              </select>
-            </div>
-          </div>
-
-          <h4 class="mt-4 mb-2">Configured Persona Accounts</h4>
-          <table class="data-table" id="web-persona-table">
-            <thead>
-              <tr>
-                <th>Persona</th>
-                <th>Role</th>
-                <th>Username</th>
-                <th>Password (Optional)</th>
-                <th>OS &amp; Engine</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody id="web-persona-tbody">
-              <tr>
-                <td><strong>Alice Admin</strong></td>
-                <td><span class="badge badge-primary">ADMIN</span></td>
-                <td><input type="text" id="web-ml-user-1" class="form-input font-mono" value="alice_admin" aria-label="Alice Admin username"></td>
-                <td><input type="password" id="web-ml-pass-1" class="form-input font-mono" placeholder="Optional password..." autocomplete="off" aria-label="Alice Admin password"></td>
-                <td>Windows 11 / Chrome (Pure CDP)</td>
-                <td><span class="badge" id="web-pstatus-1">IDLE</span></td>
-              </tr>
-              <tr>
-                <td><strong>Bob Auditor</strong></td>
-                <td><span class="badge badge-warning">AUDITOR</span></td>
-                <td><input type="text" id="web-ml-user-2" class="form-input font-mono" value="bob_auditor" aria-label="Bob Auditor username"></td>
-                <td><input type="password" id="web-ml-pass-2" class="form-input font-mono" placeholder="Optional password..." autocomplete="off" aria-label="Bob Auditor password"></td>
-                <td>macOS Sonoma / Chrome (Pure CDP)</td>
-                <td><span class="badge" id="web-pstatus-2">IDLE</span></td>
-              </tr>
-              <tr>
-                <td><strong>Carol Operator</strong></td>
-                <td><span class="badge">OPERATOR</span></td>
-                <td><input type="text" id="web-ml-user-3" class="form-input font-mono" value="carol_operator" aria-label="Carol Operator username"></td>
-                <td><input type="password" id="web-ml-pass-3" class="form-input font-mono" placeholder="Optional password..." autocomplete="off" aria-label="Carol Operator password"></td>
-                <td>Linux Ubuntu / Chromium (Pure CDP)</td>
-                <td><span class="badge" id="web-pstatus-3">IDLE</span></td>
-              </tr>
-            </tbody>
-          </table>
-
-          <div class="form-row mt-3">
-            <div class="form-group flex-grow" style="margin-bottom: 0;">
-              <label for="web-ml-user-sel">Username Selector (Optional)</label>
-              <input type="text" id="web-ml-user-sel" class="form-input font-mono" placeholder="#username or input[name='username']">
-            </div>
-            <div class="form-group flex-grow" style="margin-bottom: 0;">
-              <label for="web-ml-pass-sel">Password Selector (Optional)</label>
-              <input type="text" id="web-ml-pass-sel" class="form-input font-mono" placeholder="#password or input[type='password']">
-            </div>
-            <div class="form-group flex-grow" style="margin-bottom: 0;">
-              <label for="web-ml-submit-sel">Submit Selector (Optional)</label>
-              <input type="text" id="web-ml-submit-sel" class="form-input font-mono" placeholder="#log-in or button[type='submit']">
-            </div>
-          </div>
-        </div>
-
-        <!-- Live Telemetry & Stepper -->
-        <div class="card mt-4">
-          <div class="card-header">
-            <h3>Concurrent Execution Stepper &amp; Context Telemetry</h3>
-            <span class="badge" id="web-ml-status-badge">Standby</span>
-          </div>
-
-          <div class="web-stepper-deck" id="web-stepper-deck">
-            <!-- Dynamic persona stepper cards populated by JS -->
-          </div>
-
-          <!-- Pairwise Cookie Isolation Verification Table -->
-          <div class="isolation-section mt-4" id="web-isolation-box" style="display: none;">
-            <div class="card-header">
-              <h4>Pairwise Cookie Isolation Verification Matrix</h4>
-              <button class="btn btn-secondary btn-sm" id="btn-web-reverify">Re-verify Partitions</button>
-            </div>
-            <p class="section-desc mb-2">Cryptographic verification that distinct context IDs share 0 cookies or session tokens.</p>
-
-            <table class="data-table font-mono" id="web-isolation-table">
-              <thead>
-                <tr>
-                  <th>Comparison Pair</th>
-                  <th>Context IDs</th>
-                  <th>Cookie Count</th>
-                  <th>Shared Tokens</th>
-                  <th>Isolation Verdict</th>
-                </tr>
-              </thead>
-              <tbody id="web-isolation-tbody">
-                <!-- Populated dynamically -->
-              </tbody>
-            </table>
           </div>
         </div>
       </section>

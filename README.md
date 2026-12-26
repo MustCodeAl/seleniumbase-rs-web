@@ -1,6 +1,6 @@
 # seleniumbase-rs-web
 
-Web front end and interactive automation studio for [seleniumbase-rs](https://github.com/MustCodeAl/seleniumbase-rs). Provides an Actix-Web API server backed by `sb_cdp`, `utilities::importer`, and `seleniumbase-rs-plugin-extractor`, plus a TypeScript UI for live session management, step execution, HTML extraction, crawling, network inspection, and isolated multi-account runs.
+Web front end and interactive automation studio for [seleniumbase-rs](https://github.com/MustCodeAl/seleniumbase-rs). Provides an Actix-Web API server backed by `sb_cdp`, `utilities::importer`, and `seleniumbase-rs-plugin-extractor`, plus a TypeScript UI for live session management, step execution, HTML extraction, crawling, and network inspection.
 
 ## Setup
 
@@ -49,7 +49,6 @@ The server binds to `http://127.0.0.1:8080` by default and serves static assets 
 | `POST` | `/api/actions/screenshot` | Capture a PNG screenshot into `latest_logs/` and return base64 preview data |
 | `POST` | `/api/actions/solve-captcha` | Run `Page::solve_captcha_with` on the active session or target URL |
 | `POST` | `/api/crawler/start` | Breadth-first `sb_cdp` crawl (bounded `max_pages` <= 20, optional `same_origin`) |
-| `POST` | `/api/multi-login/run` | Run concurrent isolated `BrowserContext` sessions and inspect real cookies |
 
 ## Development
 

@@ -1,5 +1,4 @@
 // Web Studio controller; API types are generated from src/main.rs via tsync.
-import { createDefaultPersonas, renderPairwiseTable, renderWebStepperDeck, } from './multilogin_view.js';
 import { downloadNetworkHar, downloadNetworkJsonl, renderLogEvents, renderNetworkTable, updateBiDiCounters, } from './network_view.js';
 import { renderSessionsList } from './sessions_view.js';
 import { initConverterPanel, initCrawlerPanel, initExtractorPanel } from './studio_panels.js';
@@ -17,7 +16,6 @@ class SeleniumBaseWebStudio {
         activeFilter: 'all',
         totalBytes: 0,
     };
-    personas = createDefaultPersonas();
     networkPollTimer = null;
     networkPollController = null;
     constructor() {
@@ -27,7 +25,6 @@ class SeleniumBaseWebStudio {
         initConverterPanel();
         initCrawlerPanel();
         this.initNetwork();
-        this.initMultiLogin();
         window.addEventListener('pagehide', () => this.stopNetworkPolling());
         this.syncExistingSession().catch((err) => {
             this.logStudio(`[SESSION] Sync skipped: ${err.message}`);
@@ -108,10 +105,6 @@ class SeleniumBaseWebStudio {
             network: {
                 title: 'WebDriver BiDi & Streaming HAR Inspector',
                 subtitle: 'Live CDP network events captured during active browser sessions.',
-            },
-            multilogin: {
-                title: 'Multi-Account Sessions Orchestrator',
-                subtitle: 'Concurrent authenticated sessions with isolated BrowserContext cookie verification.',
             },
         };
         navItems.forEach((btn) => {
@@ -496,130 +489,6 @@ class SeleniumBaseWebStudio {
         updateBiDiCounters(this.state.networkEvents, this.state.totalBytes, this.state.logEvents.length);
         renderNetworkTable(this.state.networkEvents, this.state.activeFilter);
         renderLogEvents(this.state.logEvents);
-    }
-    initMultiLogin() {
-        renderWebStepperDeck(this.personas);
-        const btnLaunch = document.getElementById('btn-web-multilogin-run');
-        const btnReverify = document.getElementById('btn-web-reverify');
-        const urlInput = document.getElementById('web-ml-url');
-        const engineSelect = document.getElementById('web-ml-engine');
-        const userSelInput = document.getElementById('web-ml-user-sel');
-        const passSelInput = document.getElementById('web-ml-pass-sel');
-        const submitSelInput = document.getElementById('web-ml-submit-sel');
-        const statusBadge = document.getElementById('web-ml-status-badge');
-        const isolationBox = document.getElementById('web-isolation-box');
-        btnLaunch?.addEventListener('click', async () => {
-            const url = urlInput?.value.trim() || 'https://seleniumbase.io/simple/login';
-            const engine = engineSelect?.value || 'cdp';
-            const usernameSelector = userSelInput?.value.trim() || undefined;
-            const passwordSelector = passSelInput?.value.trim() || undefined;
-            const submitSelector = submitSelInput?.value.trim() || undefined;
-            if (!btnLaunch)
-                return;
-            btnLaunch.disabled = true;
-            btnLaunch.textContent = 'Running BrowserContexts...';
-            if (statusBadge) {
-                statusBadge.textContent = 'Running';
-                statusBadge.className = 'badge badge-warning';
-            }
-            const accounts = this.personas.map((p, idx) => {
-                const rowNum = idx + 1;
-                const userEl = document.getElementById(`web-ml-user-${rowNum}`);
-                const passEl = document.getElementById(`web-ml-pass-${rowNum}`);
-                const username = userEl?.value.trim() || p.username;
-                const password = passEl?.value || undefined;
-                p.username = username;
-                p.engine = engine === 'uc' ? 'UC Stealth' : 'Pure CDP';
-                p.status = 'running';
-                p.currentStep = 3;
-                p.contextId = null;
-                p.authenticated = false;
-                p.cookies = [];
-                p.elapsedMs = 0;
-                p.message = '';
-                return {
-                    username,
-                    role: p.role,
-                    os: p.os,
-                    password: password && password.length > 0 ? password : undefined,
-                    username_selector: usernameSelector,
-                    password_selector: passwordSelector,
-                    submit_selector: submitSelector,
-                };
-            });
-            renderWebStepperDeck(this.personas);
-            const req = {
-                url,
-                engine,
-                accounts,
-            };
-            try {
-                const res = await fetch('/api/multi-login/run', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(req),
-                });
-                if (!res.ok)
-                    throw new Error(await readApiError(res));
-                const data = await res.json();
-                data.sessions.forEach((s) => {
-                    const match = this.personas.find((p) => p.username === s.username);
-                    if (match) {
-                        match.status = s.status_code >= 200 && s.status_code < 400 ? 'success' : 'error';
-                        match.currentStep = 5;
-                        match.contextId = s.context_id;
-                        match.authenticated = s.authenticated;
-                        match.cookies = s.cookies;
-                        match.elapsedMs = s.elapsed_ms;
-                        match.message = s.message;
-                    }
-                });
-                renderWebStepperDeck(this.personas);
-                renderPairwiseTable(this.personas);
-                if (statusBadge) {
-                    statusBadge.textContent = `${data.successful_logins}/${data.total_accounts} Contexts Completed`;
-                    statusBadge.className = data.successful_logins > 0 ? 'badge badge-success' : 'badge badge-warning';
-                }
-                if (isolationBox)
-                    isolationBox.style.display = 'block';
-                ['web-pstatus-1', 'web-pstatus-2', 'web-pstatus-3'].forEach((id, idx) => {
-                    const badge = document.getElementById(id);
-                    const p = this.personas[idx];
-                    if (!badge || !p)
-                        return;
-                    if (p.status === 'error') {
-                        badge.textContent = 'ERROR';
-                        badge.className = 'badge badge-danger';
-                    }
-                    else if (p.authenticated) {
-                        badge.textContent = 'AUTHENTICATED';
-                        badge.className = 'badge badge-success';
-                    }
-                    else {
-                        badge.textContent = 'VISITED';
-                        badge.className = 'badge badge-warning';
-                    }
-                });
-            }
-            catch (err) {
-                this.personas.forEach((p) => {
-                    p.status = 'error';
-                    p.message = err.message;
-                });
-                renderWebStepperDeck(this.personas);
-                if (statusBadge) {
-                    statusBadge.textContent = err.message;
-                    statusBadge.className = 'badge badge-danger';
-                }
-            }
-            finally {
-                btnLaunch.disabled = false;
-                btnLaunch.textContent = 'Launch Concurrent Sessions';
-            }
-        });
-        btnReverify?.addEventListener('click', () => {
-            renderPairwiseTable(this.personas);
-        });
     }
 }
 document.addEventListener('DOMContentLoaded', () => {

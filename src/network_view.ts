@@ -178,7 +178,7 @@ function buildHar12(events: NetworkEventView[], sessionId?: string | null): HarA
       version: '1.2',
       creator: {
         name: 'SeleniumBase-RS Web Studio',
-        version: '0.18.0',
+        version: '0.18.1',
       },
       pages: [
         {
