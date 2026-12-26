@@ -13,10 +13,7 @@ use seleniumbase_rs::utilities::importer::{
 };
 use seleniumbase_rs::utilities::python_importer::{ImportOptions, PythonSource, import_python};
 
-use crate::crawler::{
-    MAX_CRAWL_PAGES, MAX_MULTI_LOGIN_ACCOUNTS, OriginScope, SitemapDiscovery, run_bfs_crawl,
-    run_multi_login_contexts,
-};
+use crate::crawler::{MAX_CRAWL_PAGES, OriginScope, SitemapDiscovery, run_bfs_crawl};
 use crate::error::ApiError;
 use crate::extract::{
     format_metadata_markdown, markdown_from_html, metadata_from_html, resolve_extract_html,
@@ -30,10 +27,9 @@ use crate::validation::{confine_screenshot_path, validate_public_http_url};
 use crate::{
     ActionRunRequest, ActionRunResponse, AppState, ConvertRequest, ConvertResponse, CrawlerRequest,
     CrawlerResponse, CreateSessionRequest, DeleteSessionResponse, DiagnosticView, ExtractRequest,
-    ExtractResponse, HealthResponse, LogEventView, MetadataView, MultiLoginRunRequest,
-    MultiLoginRunResponse, NetworkEventView, NetworkEventsResponse, ScreenshotRequest,
-    ScreenshotResponse, SessionListResponse, SessionSummary, SolveCaptchaRequest,
-    SolveCaptchaResponse, TableView,
+    ExtractResponse, HealthResponse, LogEventView, MetadataView, NetworkEventView,
+    NetworkEventsResponse, ScreenshotRequest, ScreenshotResponse, SessionListResponse,
+    SessionSummary, SolveCaptchaRequest, SolveCaptchaResponse, TableView,
 };
 
 pub fn configure_api_routes(cfg: &mut web::ServiceConfig) {
@@ -50,8 +46,7 @@ pub fn configure_api_routes(cfg: &mut web::ServiceConfig) {
         .service(run_action)
         .service(capture_screenshot)
         .service(solve_captcha)
-        .service(start_crawler)
-        .service(run_multi_login);
+        .service(start_crawler);
 }
 
 #[get("/api/health")]
@@ -717,43 +712,5 @@ async fn start_crawler(payload: web::Json<CrawlerRequest>) -> Result<HttpRespons
         sitemap_urls_discovered: outcome.sitemap_urls_discovered,
         urls,
         pages: outcome.pages,
-    }))
-}
-
-#[post("/api/multi-login/run")]
-async fn run_multi_login(
-    payload: web::Json<MultiLoginRunRequest>,
-) -> Result<HttpResponse, ApiError> {
-    let target_url = validate_public_http_url(&payload.url)?;
-    let engine = EngineMode::parse(payload.engine.as_deref())?;
-
-    if payload.accounts.is_empty() {
-        return Err(ApiError::bad_request(
-            "empty_accounts",
-            "Provide at least one account to run isolated multi-login",
-        ));
-    }
-
-    if payload.accounts.len() > MAX_MULTI_LOGIN_ACCOUNTS {
-        return Err(ApiError::bad_request(
-            "too_many_accounts",
-            format!("Maximum {MAX_MULTI_LOGIN_ACCOUNTS} accounts supported per run"),
-        ));
-    }
-
-    tracing::info!(
-        "Starting concurrent isolated multi-login ({}) for {} account(s) on {}",
-        engine.as_str(),
-        payload.accounts.len(),
-        target_url
-    );
-
-    let sessions = run_multi_login_contexts(target_url, engine, payload.accounts.clone()).await?;
-    let successful_logins = sessions.iter().filter(|s| s.authenticated).count();
-
-    Ok(HttpResponse::Ok().json(MultiLoginRunResponse {
-        total_accounts: payload.accounts.len(),
-        successful_logins,
-        sessions,
     }))
 }

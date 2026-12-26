@@ -4,6 +4,12 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.18.1] - 2026-12-26
+
+### Removed
+
+- **Multi-Account / Multi-Login studio tab and `/api/multi-login/run` endpoint (`src/crawler.rs`, `src/handlers.rs`, `src/main.rs`, `src/app.ts`, `src/multilogin_view.ts`, `public/index.html`, `public/style.css`)**: Removed the multi-login runner and UI from Web Studio; isolated multi-profile management lives as the `tauri-profile-manager` example in `tauri-plugin-sbrs-automation`.
+
 ## [0.18.0] - 2026-12-24
 
 ### Added

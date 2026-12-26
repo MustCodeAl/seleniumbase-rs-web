@@ -1,6 +1,6 @@
 //! SeleniumBase-RS Web Studio Backend
 //! Actix-Web server providing live `sb_cdp` session management, visual automation studio,
-//! HTML extraction, script-to-Rust conversion, crawling, and isolated multi-login execution.
+//! HTML extraction, script-to-Rust conversion, and web crawling.
 
 mod crawler;
 mod error;
@@ -351,57 +351,6 @@ pub struct CrawlerResponse {
     pub sitemap_urls_discovered: usize,
     pub urls: Vec<String>,
     pub pages: Vec<CrawledPage>,
-}
-
-#[tsync]
-#[derive(Clone, Deserialize, Serialize)]
-pub struct MultiLoginAccountRequest {
-    pub username: String,
-    pub role: String,
-    pub os: String,
-    pub password: Option<String>,
-    pub username_selector: Option<String>,
-    pub password_selector: Option<String>,
-    pub submit_selector: Option<String>,
-}
-
-#[tsync]
-#[derive(Deserialize, Serialize)]
-pub struct MultiLoginRunRequest {
-    pub url: String,
-    pub engine: Option<String>,
-    pub accounts: Vec<MultiLoginAccountRequest>,
-}
-
-#[tsync]
-#[derive(Serialize, Deserialize)]
-pub struct MultiLoginSessionResult {
-    pub username: String,
-    pub role: String,
-    pub os: String,
-    pub context_id: String,
-    pub authenticated: bool,
-    pub status_code: u16,
-    pub cookies: Vec<CookieView>,
-    pub elapsed_ms: u64,
-    pub message: String,
-}
-
-#[tsync]
-#[derive(Serialize, Deserialize)]
-pub struct CookieView {
-    pub name: String,
-    pub value: String,
-    pub domain: String,
-    pub path: String,
-}
-
-#[tsync]
-#[derive(Serialize, Deserialize)]
-pub struct MultiLoginRunResponse {
-    pub total_accounts: usize,
-    pub successful_logins: usize,
-    pub sessions: Vec<MultiLoginSessionResult>,
 }
 
 #[actix_web::main]
@@ -757,34 +706,5 @@ mod tests {
         assert_eq!(console_evt.level, "error");
         assert_eq!(console_evt.source, "console");
         assert_eq!(console_evt.text, "Uncaught TypeError: x");
-    }
-
-    #[actix_web::test]
-    async fn multi_login_rejects_invalid_engine_offline() {
-        let app = actix_test::init_service(
-            App::new()
-                .app_data(test_app_state())
-                .configure(configure_api_routes),
-        )
-        .await;
-
-        let req = actix_test::TestRequest::post()
-            .uri("/api/multi-login/run")
-            .set_json(MultiLoginRunRequest {
-                url: "https://example.com/login".to_owned(),
-                engine: Some("webdriver".to_owned()),
-                accounts: vec![MultiLoginAccountRequest {
-                    username: "alice".to_owned(),
-                    role: "ADMIN".to_owned(),
-                    os: "windows".to_owned(),
-                    password: None,
-                    username_selector: None,
-                    password_selector: None,
-                    submit_selector: None,
-                }],
-            })
-            .to_request();
-        let res = actix_test::call_service(&app, req).await;
-        assert_eq!(res.status(), StatusCode::BAD_REQUEST);
     }
 }
