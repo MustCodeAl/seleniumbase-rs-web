@@ -62,7 +62,7 @@
         <div class="grid-2col">
           <!-- Control Panel -->
           <div class="card">
-            <h3>Session Configuration</h3>
+            <h2>Session Configuration</h2>
             <div class="form-group">
               <label for="studio-url">Target URL</label>
               <input type="url" id="studio-url" class="form-input" placeholder="https://example.com" value="https://nowsecure.nl">
@@ -110,7 +110,7 @@
             <hr class="divider mt-4 mb-3">
 
             <!-- Interactive Step Automation Controller -->
-            <h3>Execute Step Action</h3>
+            <h2>Execute Step Action</h2>
             <p class="section-desc mb-3">Run browser actions interactively against the active session without code.</p>
 
             <div class="form-row">
@@ -147,7 +147,7 @@
           <!-- Viewport / Console Output -->
           <div class="card viewport-card">
             <div class="card-header">
-              <h3>Live Viewport &amp; Inspection</h3>
+              <h2>Live Viewport &amp; Inspection</h2>
               <span class="badge" id="viewport-status">Ready</span>
             </div>
             <div class="viewport-placeholder" id="viewport-preview">
@@ -163,7 +163,7 @@
 
         <div class="card mt-4">
           <div class="card-header">
-            <h3>Active Browser Sessions</h3>
+            <h2>Active Browser Sessions</h2>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-sessions">Refresh</button>
           </div>
           <div id="studio-sessions-list">
@@ -175,8 +175,9 @@
       <!-- TAB 2: AI WEB EXTRACTOR -->
       <section class="tab-pane" id="pane-extractor">
         <div class="card">
-          <h3>AI Web Extraction Studio</h3>
+          <h2>AI Web Extraction Studio</h2>
           <p class="section-desc">Extract token-efficient, LLM-ready Markdown and structured tables directly from live web pages using zero-copy PageArena.</p>
+          <label for="extract-url" class="label-heading">Target URL</label>
           <div class="form-row">
             <input type="url" id="extract-url" class="form-input flex-grow" placeholder="https://example.com" value="https://en.wikipedia.org/wiki/Rust_(programming_language)">
             <button class="btn btn-primary" id="btn-extract-markdown">Extract Markdown</button>
@@ -223,7 +224,7 @@
         <div class="grid-2col mt-4">
           <div class="card">
             <div class="card-header">
-              <h3>LLM Markdown Output</h3>
+              <h2>LLM Markdown Output</h2>
               <button class="btn btn-sm" id="btn-copy-markdown">Copy Markdown</button>
             </div>
             <pre class="code-view" id="markdown-output">Click "Extract Markdown" to generate clean LLM context.</pre>
@@ -231,7 +232,7 @@
 
           <div class="card">
             <div class="card-header">
-              <h3>Structured JSON Output</h3>
+              <h2>Structured JSON Output</h2>
               <button class="btn btn-sm" id="btn-copy-json">Copy JSON</button>
             </div>
             <pre class="code-view json-view" id="structured-output">{}</pre>
@@ -243,7 +244,7 @@
       <section class="tab-pane" id="pane-converter">
         <div class="card">
           <div class="card-header">
-            <h3>Script to Rust Test Converter</h3>
+            <h2>Script to Rust Test Converter</h2>
           </div>
           <p class="section-desc">Convert Python Selenium, SeleniumBase, Playwright, or Puppeteer scripts into idiomatic Rust tests using <code>sbrs import</code>.</p>
 
@@ -274,7 +275,7 @@
 
           <div class="grid-2col mt-4">
             <div>
-              <label class="label-heading"><strong>Source Script</strong></label>
+              <label for="converter-input" class="label-heading"><strong>Source Script</strong></label>
               <textarea id="converter-input" class="code-editor" rows="18" placeholder="from seleniumbase import BaseCase...">from seleniumbase import BaseCase
 
 class MyTest(BaseCase):
@@ -286,7 +287,7 @@ class MyTest(BaseCase):
 
             <div>
               <div class="card-header">
-                <label class="label-heading"><strong>Generated Rust Test (seleniumbase-rs)</strong></label>
+                <label for="converter-output" class="label-heading"><strong>Generated Rust Test (seleniumbase-rs)</strong></label>
                 <button class="btn btn-sm" id="btn-copy-rust">Copy Rust</button>
               </div>
               <textarea id="converter-output" class="code-editor" rows="18" readonly placeholder="// Converted Rust test will appear here..."></textarea>
@@ -295,7 +296,7 @@ class MyTest(BaseCase):
 
           <!-- Diagnostics Area -->
           <div class="card mt-3" id="diagnostics-card" style="display: none;">
-            <h4>Migration Diagnostics</h4>
+            <h3>Migration Diagnostics</h3>
             <div class="diagnostics-list font-mono" id="diagnostics-list"></div>
           </div>
         </div>
@@ -304,7 +305,7 @@ class MyTest(BaseCase):
       <!-- TAB 4: CRAWLER -->
       <section class="tab-pane" id="pane-crawler">
         <div class="card">
-          <h3>Web Crawler &amp; Sitemap Explorer</h3>
+          <h2>Web Crawler &amp; Sitemap Explorer</h2>
           <p class="section-desc">Discover sitemap paths, extract metadata, and crawl hierarchical site structures.</p>
           <div class="form-row">
             <div class="form-group flex-grow" style="margin-bottom: 0;">
@@ -349,7 +350,7 @@ class MyTest(BaseCase):
         </div>
 
         <div class="card mt-4">
-          <h3>Crawl Frontier &amp; Visited Links</h3>
+          <h2>Crawl Frontier &amp; Visited Links</h2>
           <table class="data-table" id="crawl-table">
             <thead>
               <tr>
@@ -373,7 +374,7 @@ class MyTest(BaseCase):
         <div class="card">
           <div class="card-header">
             <div>
-              <h3>WebDriver BiDi &amp; Streaming HAR Inspector</h3>
+              <h2>WebDriver BiDi &amp; Streaming HAR Inspector</h2>
               <p class="section-desc" style="margin-bottom: 0;">Zero-copy streaming network events captured during active browser sessions.</p>
             </div>
             <div class="topbar-actions">
@@ -433,7 +434,7 @@ class MyTest(BaseCase):
             </tbody>
           </table>
 
-          <h4 class="mt-4 mb-2">Live Console &amp; Log Events (<code>log.entryAdded</code>)</h4>
+          <h3 class="mt-4 mb-2">Live Console &amp; Log Events (<code>log.entryAdded</code>)</h3>
           <div class="log-stream" id="network-log-stream">
             <div class="log-entry">No browser console/log events captured yet.</div>
           </div>

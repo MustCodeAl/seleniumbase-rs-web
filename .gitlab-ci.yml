@@ -24,7 +24,7 @@ default:
     when: runner_system_failure
 
 variables:
-  RUST_VERSION: "1.100"
+  RUST_VERSION: "1.101"
   CARGO_BUILD_JOBS: "2"
   CARGO_INCREMENTAL: "0"
   CARGO_PROFILE_DEV_DEBUG: "0"
@@ -32,8 +32,8 @@ variables:
   CARGO_HOME: $CI_PROJECT_DIR/.cargo
   MISE_VERSION: "v2026.12.0"
   MISE_INSTALL_PATH: /usr/local/bin/mise
-  MBX_VERSION: "v2.0.1"
-  UNSLOPPY_VERSION: "v0.6.0"
+  MBX_VERSION: "v2.5.1"
+  UNSLOPPY_VERSION: "v0.8.0"
 
 .rules_automatic:
   - if: $CI_PIPELINE_SOURCE == "merge_request_event"
@@ -149,6 +149,7 @@ typecheck:
   script:
     - mise exec -- bun install --no-save
     - mise run typecheck
+    - mise exec -- bun build src/app.ts --outdir public --target browser --format esm --sourcemap=linked
 
 supply-chain:
   extends: .rust
@@ -200,7 +201,7 @@ unsloppy:
   script:
     - |
       if [ ! -x "$CI_PROJECT_DIR/.unsloppy-bin/bin/unsloppy" ] || ! "$CI_PROJECT_DIR/.unsloppy-bin/bin/unsloppy" --version | grep -q "${UNSLOPPY_VERSION#v}"; then
-        cargo install --git https://github.com/MustCodeAl/unsloppy.git --tag "$UNSLOPPY_VERSION" --locked --root "$CI_PROJECT_DIR/.unsloppy-bin" cli-app
+        cargo install --git https://github.com/MustCodeAl/unsloppy.git --tag "$UNSLOPPY_VERSION" --locked --root "$CI_PROJECT_DIR/.unsloppy-bin" unsloppy-cli
       fi
     - export PATH="$CI_PROJECT_DIR/.unsloppy-bin/bin:$PATH"
     - unsloppy --version

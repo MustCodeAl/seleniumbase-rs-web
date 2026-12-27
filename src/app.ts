@@ -268,7 +268,7 @@ class SeleniumBaseWebStudio {
                 <span style="margin-left: auto; color: #8b949e;">${data.elapsed_ms}ms</span>
               </div>
               <div style="flex-grow: 1; padding: 18px; color: #f0f6fc; overflow: auto;">
-                <h4 style="margin-bottom: 8px; color: #58a6ff;">${escapeHtml(data.title || 'Live Browser Session')}</h4>
+                <h3 style="margin-bottom: 8px; color: #58a6ff;">${escapeHtml(data.title || 'Live Browser Session')}</h3>
                 <p style="font-size: 0.82rem; color: #8b949e;">${escapeHtml(data.message)}</p>
                 <p style="font-size: 0.78rem; color: #8b949e; margin-top: 8px;">Capture a screenshot to render the live viewport PNG frame.</p>
               </div>

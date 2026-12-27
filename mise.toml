@@ -4,9 +4,9 @@
 
 [tools]
 # Plain tool versions (no `[env]`, no `components` table) so mise needs no trust prompt.
-rust = "1.100"
-cargo-deny = "0.20"
-cargo-nextest = "0.9"
+rust = "1.101"
+cargo-deny = "latest"
+cargo-nextest = "latest"
 bun = "latest"
 node = "lts"
 
@@ -52,10 +52,10 @@ description = "The front end type-checks (tsc --noEmit, through Bun)"
 run = "bun run typecheck"
 
 [tasks.build]
-description = "Build frontend bundle and Rust binary"
+description = "Bundle TypeScript frontend with Bun and build Rust binary"
 env = { CARGO_BUILD_JOBS = "2", CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0" }
 run = [
-  "bun run build",
+  "bun build src/app.ts --outdir public --target browser --format esm --sourcemap=linked",
   "cargo build",
 ]
 
@@ -73,7 +73,7 @@ run = "bun audit"
 
 [tasks.unsloppy]
 description = "Run unsloppy static checks across the repository (Rust + frontend TS)"
-run = "unsloppy check"
+run = "unsloppy check --verbose"
 
 [tasks.unsloppy-verbose]
 description = "Run unsloppy static checks with every finding expanded"
@@ -81,7 +81,7 @@ run = "unsloppy check --verbose"
 
 [tasks.unsloppy-changed]
 description = "Run strict unsloppy static checks on uncommitted git changes"
-run = "unsloppy check --changed --strict"
+run = "unsloppy check --changed --strict --verbose"
 
 [tasks.unsloppy-gate]
 description = "Run full unsloppy gate verification and emit .unsloppy/receipt.json"
