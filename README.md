@@ -4,7 +4,7 @@ Web front end and interactive automation studio for [seleniumbase-rs](https://gi
 
 ## Setup
 
-Requires Rust 1.100+ and [Bun](https://bun.sh/) (or Node.js 20+).
+Requires Rust 1.101+ and [Bun](https://bun.sh/) (which bundles `src/app.ts` into gitignored `public/app.js` at build time; no compiled `.js` files are committed).
 
 ```bash
 # Backend
