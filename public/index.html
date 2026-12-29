@@ -13,7 +13,7 @@
       <div class="brand">
         <div class="brand-text">
           <h2>SeleniumBase-RS</h2>
-          <span class="version-label">v0.18.1 Studio</span>
+          <span class="version-label">v0.19.0 Studio</span>
         </div>
       </div>
 
@@ -31,7 +31,7 @@
           Web Crawler
         </button>
         <button class="nav-item" data-tab="network">
-          BiDi &amp; HAR Stream
+          CDP &amp; HAR Stream
         </button>
       </nav>
 
@@ -369,13 +369,13 @@ class MyTest(BaseCase):
         </div>
       </section>
 
-      <!-- TAB 5: BIDI & HAR STREAM -->
+      <!-- TAB 5: CDP STREAMING & HAR INSPECTOR -->
       <section class="tab-pane" id="pane-network">
         <div class="card">
           <div class="card-header">
             <div>
-              <h2>WebDriver BiDi &amp; Streaming HAR Inspector</h2>
-              <p class="section-desc" style="margin-bottom: 0;">Zero-copy streaming network events captured during active browser sessions.</p>
+              <h2>CDP Streaming &amp; HAR Inspector</h2>
+              <p class="section-desc" style="margin-bottom: 0;">Live CDP network and console events captured during active browser sessions.</p>
             </div>
             <div class="topbar-actions">
               <span class="badge badge-success" id="network-stream-status">Live (Polling)</span>
@@ -387,19 +387,19 @@ class MyTest(BaseCase):
             </div>
           </div>
 
-          <!-- BiDi Telemetry Band -->
+          <!-- CDP Telemetry Band -->
           <div class="telemetry-band mt-3 font-mono">
             <div class="telemetry-pill">
               <span class="pill-dot green"></span>
-              <span>network.beforeRequestSent</span>
+              <span>Network.requestWillBeSent</span>
             </div>
             <div class="telemetry-pill">
               <span class="pill-dot green"></span>
-              <span>network.responseCompleted</span>
+              <span>Network.responseReceived</span>
             </div>
             <div class="telemetry-pill">
               <span class="pill-dot green"></span>
-              <span>log.entryAdded (<strong id="bidi-log-count">0</strong>)</span>
+              <span>Log.entryAdded (<strong id="bidi-log-count">0</strong>)</span>
             </div>
             <div class="telemetry-stat" id="bidi-stats">
               <span>Packets: <strong id="bidi-packet-count">0</strong></span>

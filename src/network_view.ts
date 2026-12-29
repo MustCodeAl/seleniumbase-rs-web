@@ -1,4 +1,4 @@
-// Rendering and export helpers for the BiDi & Streaming HAR Inspector tab.
+// Rendering and export helpers for the CDP Streaming & HAR Inspector tab.
 
 import type { LogEventView, NetworkEventView } from './types.js';
 import { escapeHtml } from './utils.js';
@@ -75,7 +75,11 @@ export function renderNetworkTable(events: NetworkEventView[], activeFilter: str
 
   const filtered = events.filter((e) => {
     if (activeFilter === 'all') return true;
-    return e.resource_type.toLowerCase().includes(activeFilter.toLowerCase());
+    const resourceType = e.resource_type.toLowerCase();
+    if (activeFilter === 'fetch') {
+      return resourceType.includes('fetch') || resourceType.includes('xhr');
+    }
+    return resourceType.includes(activeFilter.toLowerCase());
   });
 
   if (filtered.length === 0) {
@@ -178,7 +182,7 @@ function buildHar12(events: NetworkEventView[], sessionId?: string | null): HarA
       version: '1.2',
       creator: {
         name: 'SeleniumBase-RS Web Studio',
-        version: '0.18.1',
+        version: '0.19.0',
       },
       pages: [
         {

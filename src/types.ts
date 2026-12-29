@@ -44,6 +44,16 @@ export interface DeleteSessionResponse {
   id: string;
 }
 
+export interface FocusSessionResponse {
+  focused: boolean;
+  id: string;
+}
+
+export interface ClearNetworkResponse {
+  cleared: boolean;
+  id: string;
+}
+
 export interface NetworkEventView {
   method: string;
   status: number;

@@ -21,15 +21,14 @@ allow = [
     "MPL-2.0",
     "CDLA-Permissive-2.0",
     "CC0-1.0",
+    "BSL-1.0",
     "Unlicense",
 ]
 confidence-threshold = 0.9
 
 [bans]
 multiple-versions = "warn"
-# `seleniumbase-rs-web` is `publish = false` and pulls core and extractor from git until
-# they are published on crates.io.
-wildcards = "warn"
+wildcards = "deny"
 
 [sources]
 unknown-registry = "deny"

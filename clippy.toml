@@ -1,0 +1,24 @@
+# BeautifulRust clippy configuration.
+max-fn-params-bools = 0
+allow-unwrap-in-tests = false
+allow-expect-in-tests = true
+allow-print-in-tests = true
+
+# Technical terms and proper nouns accepted by `clippy::doc_markdown` without backticks.
+doc-valid-idents = [
+    "DevTools",
+    "WebDriver",
+    "BiDi",
+    "CDP",
+    "HAR",
+    "SSR",
+    "SSRF",
+    "WebSocket",
+    "TypeScript",
+    "JavaScript",
+    "SeleniumBase",
+    "Playwright",
+    "Puppeteer",
+    "OpenGraph",
+    "..",
+]
