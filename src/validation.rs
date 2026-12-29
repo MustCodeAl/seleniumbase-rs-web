@@ -1,8 +1,9 @@
 //! Bind address, SSRF-safe URL validation, and confined artifact path helpers.
 
-use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+use std::net::IpAddr;
 use std::path::{Path, PathBuf};
 
+use seleniumbase_rs::{is_loopback_host, is_public_ip, tokio};
 use url::{Host, Url};
 
 use crate::error::ApiError;
@@ -29,17 +30,18 @@ pub fn resolve_bind_addr_from(
     host: Option<&str>,
     port: Option<&str>,
 ) -> std::io::Result<(String, u16)> {
-    let resolved_host = match host.map(str::trim).filter(|value| !value.is_empty()) {
-        Some(value) => value.to_owned(),
-        None => DEFAULT_BIND_HOST.to_owned(),
-    };
+    let resolved_host = host
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map_or_else(|| DEFAULT_BIND_HOST.to_owned(), str::to_owned);
 
-    let resolved_port = match port.map(str::trim).filter(|value| !value.is_empty()) {
-        Some(raw) => raw
-            .parse::<u16>()
-            .map_err(|err| std::io::Error::new(std::io::ErrorKind::InvalidInput, err))?,
-        None => DEFAULT_BIND_PORT,
-    };
+    let resolved_port = port
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map_or(Ok(DEFAULT_BIND_PORT), |raw| {
+            raw.parse::<u16>()
+                .map_err(|err| std::io::Error::new(std::io::ErrorKind::InvalidInput, err))
+        })?;
 
     if resolved_port == 0 {
         return Err(std::io::Error::new(
@@ -51,11 +53,110 @@ pub fn resolve_bind_addr_from(
     Ok((resolved_host, resolved_port))
 }
 
-/// Validates a user-supplied URL for outbound browser navigation, rejecting non-`http(s)`
-/// schemes and loopback/private/link-local/metadata SSRF targets unless `SB_WEB_ALLOW_LOCAL_URLS=1`.
-pub fn validate_public_http_url(raw: &str) -> Result<Url, ApiError> {
+/// Verifies that every resolved IP address for `host` is allowed under `policy`.
+pub fn check_resolved_ips(
+    host: &str,
+    ips: impl IntoIterator<Item = IpAddr>,
+    policy: LocalAccessPolicy,
+) -> Result<(), ApiError> {
+    if policy == LocalAccessPolicy::AllowLocal {
+        return Ok(());
+    }
+    for ip in ips {
+        if is_restricted_ip(ip) {
+            return Err(ApiError::forbidden(
+                "restricted_target",
+                format!("Target host '{host}' resolved to restricted address '{ip}'"),
+            ));
+        }
+    }
+    Ok(())
+}
+
+/// Resolves DNS for `url` and rejects any loopback, private, link-local, or metadata IP
+/// under [`LocalAccessPolicy::RestrictPrivate`].
+pub async fn verify_resolved_host(url: &Url, policy: LocalAccessPolicy) -> Result<(), ApiError> {
+    if policy == LocalAccessPolicy::AllowLocal {
+        return Ok(());
+    }
+    let Some(host) = url.host() else {
+        return Err(ApiError::bad_request(
+            "invalid_url",
+            "URL must include a valid host",
+        ));
+    };
+    match host {
+        Host::Ipv4(ip) => check_resolved_ips(&ip.to_string(), [IpAddr::V4(ip)], policy),
+        Host::Ipv6(ip) => check_resolved_ips(&ip.to_string(), [IpAddr::V6(ip)], policy),
+        Host::Domain(domain) => {
+            let port = url.port_or_known_default().unwrap_or(80);
+            let addrs = tokio::net::lookup_host((domain, port))
+                .await
+                .map_err(|err| {
+                    ApiError::bad_gateway(
+                        "dns_resolution_failed",
+                        format!("Failed to resolve host '{domain}'"),
+                        err,
+                    )
+                })?;
+            let ips: Vec<IpAddr> = addrs.map(|addr| addr.ip()).collect();
+            if ips.is_empty() {
+                return Err(ApiError::bad_gateway_msg(
+                    "dns_resolution_failed",
+                    format!("Host '{domain}' resolved to no IP addresses"),
+                ));
+            }
+            check_resolved_ips(domain, ips, policy)
+        }
+    }
+}
+
+/// Validates a user-supplied URL syntactically and resolves its host via DNS before navigation.
+pub async fn validate_public_http_url_resolved(raw: &str) -> Result<Url, ApiError> {
     let policy = local_access_policy_from_env();
-    validate_http_url_with_policy(raw, policy)
+    validate_http_url_resolved_with_policy(raw, policy).await
+}
+
+/// Validates `raw` syntactically and verifies all DNS-resolved IPs under `policy`.
+pub async fn validate_http_url_resolved_with_policy(
+    raw: &str,
+    policy: LocalAccessPolicy,
+) -> Result<Url, ApiError> {
+    let parsed = validate_http_url_with_policy(raw, policy)?;
+    verify_resolved_host(&parsed, policy).await?;
+    Ok(parsed)
+}
+
+/// Re-validates the final browser URL after navigation, returning `403 Forbidden` if a
+/// redirect landed on a restricted or non-HTTP(S) target.
+pub async fn validate_post_navigation_url(raw: &str) -> Result<Url, ApiError> {
+    let policy = local_access_policy_from_env();
+    validate_post_navigation_url_with_policy(raw, policy).await
+}
+
+/// Policy-parameterized post-navigation URL check for redirect SSRF defense.
+pub async fn validate_post_navigation_url_with_policy(
+    raw: &str,
+    policy: LocalAccessPolicy,
+) -> Result<Url, ApiError> {
+    let parsed = validate_http_url_with_policy(raw, policy).map_err(|err| {
+        ApiError::forbidden_with_source(
+            "restricted_redirect",
+            "Navigation redirected to a restricted target",
+            err,
+        )
+    })?;
+    verify_resolved_host(&parsed, policy)
+        .await
+        .map_err(|err| match err {
+            ApiError::Forbidden { .. } => err,
+            other => ApiError::forbidden_with_source(
+                "restricted_redirect",
+                "Navigation redirected to an unverified target",
+                other,
+            ),
+        })?;
+    Ok(parsed)
 }
 
 pub fn validate_http_url_with_policy(
@@ -107,15 +208,13 @@ pub fn validate_http_url_with_policy(
     Ok(parsed)
 }
 
-fn local_access_policy_from_env() -> LocalAccessPolicy {
-    let allowed = std::env::var("SB_WEB_ALLOW_LOCAL_URLS")
-        .map(|val| {
-            matches!(
-                val.trim().to_ascii_lowercase().as_str(),
-                "1" | "true" | "yes" | "on"
-            )
-        })
-        .unwrap_or(false);
+pub fn local_access_policy_from_env() -> LocalAccessPolicy {
+    let allowed = std::env::var("SB_WEB_ALLOW_LOCAL_URLS").is_ok_and(|val| {
+        matches!(
+            val.trim().to_ascii_lowercase().as_str(),
+            "1" | "true" | "yes" | "on"
+        )
+    });
     if allowed {
         LocalAccessPolicy::AllowLocal
     } else {
@@ -126,59 +225,28 @@ fn local_access_policy_from_env() -> LocalAccessPolicy {
 fn is_restricted_host(host: &Host<&str>) -> bool {
     match host {
         Host::Domain(domain) => {
-            let lower = domain.trim_end_matches('.').to_ascii_lowercase();
-            if lower == "localhost"
-                || lower.ends_with(".localhost")
-                || lower.ends_with(".local")
-                || lower.ends_with(".internal")
-            {
-                return true;
-            }
-            if let Ok(ip) = lower.parse::<IpAddr>() {
-                return is_restricted_ip(ip);
-            }
-            false
+            let trimmed = domain.trim_end_matches('.');
+            is_loopback_host(trimmed)
+                || trimmed.rsplit_once('.').is_some_and(|(_, tld)| {
+                    tld.eq_ignore_ascii_case("localhost")
+                        || tld.eq_ignore_ascii_case("local")
+                        || tld.eq_ignore_ascii_case("internal")
+                })
+                || trimmed.parse::<IpAddr>().is_ok_and(is_restricted_ip)
         }
-        Host::Ipv4(ip) => is_restricted_ipv4(*ip),
-        Host::Ipv6(ip) => is_restricted_ipv6(*ip),
+        Host::Ipv4(ip) => is_restricted_ip(IpAddr::V4(*ip)),
+        Host::Ipv6(ip) => is_restricted_ip(IpAddr::V6(*ip)),
     }
 }
 
 fn is_restricted_ip(ip: IpAddr) -> bool {
-    match ip {
-        IpAddr::V4(v4) => is_restricted_ipv4(v4),
-        IpAddr::V6(v6) => is_restricted_ipv6(v6),
-    }
-}
-
-fn is_restricted_ipv4(ip: Ipv4Addr) -> bool {
-    let octets = ip.octets();
-    let is_cgnat = octets[0] == 100 && (octets[1] & 0b1100_0000) == 64;
-    ip.is_loopback()
-        || ip.is_private()
-        || ip.is_link_local()
-        || ip.is_unspecified()
-        || ip.is_broadcast()
-        || ip.is_multicast()
-        || ip.is_documentation()
-        || is_cgnat
-}
-
-fn is_restricted_ipv6(ip: Ipv6Addr) -> bool {
-    if let Some(mapped_v4) = ip.to_ipv4_mapped() {
-        return is_restricted_ipv4(mapped_v4);
-    }
-    let segments = ip.segments();
-    let is_unique_local = (segments[0] & 0xfe00) == 0xfc00;
-    let is_link_local = (segments[0] & 0xffc0) == 0xfe80;
-    ip.is_loopback() || ip.is_unspecified() || ip.is_multicast() || is_unique_local || is_link_local
-}
-
-/// Checks whether two parsed HTTP(S) URLs share the same scheme, host, and effective port.
-pub fn is_same_origin(base: &Url, candidate: &Url) -> bool {
-    base.scheme() == candidate.scheme()
-        && base.host_str() == candidate.host_str()
-        && base.port_or_known_default() == candidate.port_or_known_default()
+    let canonical = ip.to_canonical();
+    !is_public_ip(canonical)
+        || canonical.is_multicast()
+        || matches!(
+            canonical,
+            IpAddr::V4(v4) if v4.is_broadcast() || v4.is_documentation()
+        )
 }
 
 /// Validates and confines a screenshot filename under `latest_logs/`.
@@ -207,13 +275,16 @@ pub fn confine_screenshot_path(
         ));
     }
 
-    let filename = if raw.ends_with(".png") {
+    let filename = if Path::new(raw)
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("png"))
+    {
         raw.to_owned()
     } else {
         format!("{raw}.png")
     };
 
     let rel_path = format!("{LATEST_LOGS_DIR}/{filename}");
-    let full_path = Path::new(LATEST_LOGS_DIR).join(&filename);
+    let full_path = Path::new(LATEST_LOGS_DIR).join(filename);
     Ok((full_path, rel_path))
 }

@@ -2,19 +2,20 @@
 
 use std::fmt;
 
-use actix_web::{HttpResponse, ResponseError, http::StatusCode};
-use serde::{Deserialize, Serialize};
+use axum::Json;
+use axum::http::StatusCode;
+use axum::response::{IntoResponse, Response};
 
-#[derive(Serialize, Deserialize)]
-pub struct ErrorBody {
-    pub error: String,
-    pub code: String,
-    pub status: u16,
-}
+use crate::ApiErrorResponse;
 
 #[derive(Debug)]
 pub enum ApiError {
     BadRequest {
+        code: &'static str,
+        message: String,
+        source: Option<Box<dyn std::error::Error + Send + Sync>>,
+    },
+    Forbidden {
         code: &'static str,
         message: String,
         source: Option<Box<dyn std::error::Error + Send + Sync>>,
@@ -54,6 +55,29 @@ impl ApiError {
         }
     }
 
+    pub fn forbidden(code: &'static str, message: impl Into<String>) -> Self {
+        Self::Forbidden {
+            code,
+            message: message.into(),
+            source: None,
+        }
+    }
+
+    pub fn forbidden_with_source<E>(
+        code: &'static str,
+        message: impl Into<String>,
+        source: E,
+    ) -> Self
+    where
+        E: std::error::Error + Send + Sync + 'static,
+    {
+        Self::Forbidden {
+            code,
+            message: message.into(),
+            source: Some(Box::new(source)),
+        }
+    }
+
     pub fn not_found(code: &'static str, message: impl Into<String>) -> Self {
         Self::NotFound {
             code,
@@ -80,11 +104,21 @@ impl ApiError {
         }
     }
 
-    pub fn code(&self) -> &'static str {
+    pub const fn code(&self) -> &'static str {
         match self {
             Self::BadRequest { code, .. }
+            | Self::Forbidden { code, .. }
             | Self::NotFound { code, .. }
             | Self::BadGateway { code, .. } => code,
+        }
+    }
+
+    pub const fn status_code(&self) -> StatusCode {
+        match self {
+            Self::BadRequest { .. } => StatusCode::BAD_REQUEST,
+            Self::Forbidden { .. } => StatusCode::FORBIDDEN,
+            Self::NotFound { .. } => StatusCode::NOT_FOUND,
+            Self::BadGateway { .. } => StatusCode::BAD_GATEWAY,
         }
     }
 }
@@ -96,8 +130,18 @@ impl fmt::Display for ApiError {
                 message,
                 source: Some(err),
                 ..
+            }
+            | Self::Forbidden {
+                message,
+                source: Some(err),
+                ..
             } => write!(f, "{message}: {err}"),
             Self::BadRequest {
+                message,
+                source: None,
+                ..
+            }
+            | Self::Forbidden {
                 message,
                 source: None,
                 ..
@@ -123,6 +167,9 @@ impl std::error::Error for ApiError {
             Self::BadRequest {
                 source: Some(err), ..
             }
+            | Self::Forbidden {
+                source: Some(err), ..
+            }
             | Self::BadGateway {
                 source: Some(err), ..
             } => Some(err.as_ref()),
@@ -131,21 +178,14 @@ impl std::error::Error for ApiError {
     }
 }
 
-impl ResponseError for ApiError {
-    fn status_code(&self) -> StatusCode {
-        match self {
-            Self::BadRequest { .. } => StatusCode::BAD_REQUEST,
-            Self::NotFound { .. } => StatusCode::NOT_FOUND,
-            Self::BadGateway { .. } => StatusCode::BAD_GATEWAY,
-        }
-    }
-
-    fn error_response(&self) -> HttpResponse {
+impl IntoResponse for ApiError {
+    fn into_response(self) -> Response {
         let status = self.status_code();
-        HttpResponse::build(status).json(ErrorBody {
+        let body = ApiErrorResponse {
             error: self.to_string(),
             code: self.code().to_owned(),
             status: status.as_u16(),
-        })
+        };
+        (status, Json(body)).into_response()
     }
 }

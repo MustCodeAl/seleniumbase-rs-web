@@ -12,7 +12,10 @@ import { initConverterPanel, initCrawlerPanel, initExtractorPanel } from './stud
 import type {
   ActionRunRequest,
   ActionRunResponse,
+  ClearNetworkResponse,
+  CreateSessionRequest,
   DeleteSessionResponse,
+  FocusSessionResponse,
   LogEventView,
   NetworkEventView,
   NetworkEventsResponse,
@@ -82,13 +85,8 @@ class SeleniumBaseWebStudio {
     this.state.isSessionActive = Boolean(data.active_session_id);
     renderSessionsList(this.state.sessions, this.state.activeSessionId, {
       onFocus: (id) => {
-        this.state.activeSessionId = id;
-        this.state.isSessionActive = true;
-        this.refreshSessions().catch((err) => {
-          this.logStudio(`[SESSION] Refresh failed: ${(err as Error).message}`);
-        });
-        this.refreshNetwork(true).catch((err) => {
-          this.logStudio(`[NETWORK] Refresh failed: ${(err as Error).message}`);
+        this.focusSession(id).catch((err) => {
+          this.logStudio(`[SESSION ERROR] ${(err as Error).message}`);
         });
       },
       onClose: (id, btn) => {
@@ -100,6 +98,18 @@ class SeleniumBaseWebStudio {
       },
     });
     this.updateStreamStatusIndicator();
+  }
+
+  private async focusSession(sessionId: string): Promise<void> {
+    const res = await fetch(`/api/sessions/${encodeURIComponent(sessionId)}/focus`, {
+      method: 'POST',
+    });
+    if (!res.ok) throw new Error(await readApiError(res));
+    const data: FocusSessionResponse = await res.json();
+    this.state.activeSessionId = data.id;
+    this.state.isSessionActive = true;
+    await this.refreshSessions();
+    await this.refreshNetwork(true);
   }
 
   private async closeSession(sessionId: string): Promise<void> {
@@ -143,7 +153,7 @@ class SeleniumBaseWebStudio {
         subtitle: 'Explore sitemaps and crawl site hierarchies with real sb_cdp extraction.',
       },
       network: {
-        title: 'WebDriver BiDi & Streaming HAR Inspector',
+        title: 'CDP Streaming & HAR Inspector',
         subtitle: 'Live CDP network events captured during active browser sessions.',
       },
     };
@@ -237,25 +247,28 @@ class SeleniumBaseWebStudio {
       this.logStudio(`[SESSION] Launching ${engine.toUpperCase()} via sb_cdp (Persona: ${persona}, Headless: ${headless})...`);
       this.logStudio(`[NAVIGATION] Navigating to: ${url}`);
 
-      const req: ActionRunRequest = { url, engine, persona, headless, proxy };
+      const req: CreateSessionRequest = { url, engine, persona, headless, proxy };
+      const startedAt = performance.now();
 
       try {
-        const res = await fetch('/api/actions/run', {
+        const res = await fetch('/api/sessions', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(req),
         });
 
         if (!res.ok) throw new Error(await readApiError(res));
-        const data: ActionRunResponse = await res.json();
+        const data: SessionSummary = await res.json();
+        const elapsedMs = Math.round(performance.now() - startedAt);
+        const landedUrl = data.current_url || url;
 
-        this.state.activeSessionId = data.session_id;
+        this.state.activeSessionId = data.id;
         this.state.isSessionActive = true;
         this.logStudio(
-          `[SESSION] ${data.session_id} ready (${data.status} OK, ${data.elapsed_ms}ms) — "${data.title || data.url}"`
+          `[SESSION] ${data.id} ready (${elapsedMs}ms) — "${data.title || landedUrl}"`
         );
         if (viewportStatus) {
-          viewportStatus.textContent = `Active (${data.status} OK)`;
+          viewportStatus.textContent = 'Active';
           viewportStatus.className = 'badge badge-success';
         }
 
@@ -263,20 +276,20 @@ class SeleniumBaseWebStudio {
           viewportPreview.innerHTML = `
             <div style="width: 100%; height: 100%; display: flex; flex-direction: column; background: #090d13;">
               <div style="display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: #161b22; border-bottom: 1px solid #30363d; font-size: 0.75rem; font-family: ui-monospace, monospace;">
-                <span style="color: #3fb950; font-weight: 600;">${escapeHtml(data.session_id)}</span>
-                <span style="color: #8b949e;">${escapeHtml(data.url)}</span>
-                <span style="margin-left: auto; color: #8b949e;">${data.elapsed_ms}ms</span>
+                <span style="color: #3fb950; font-weight: 600;">${escapeHtml(data.id)}</span>
+                <span style="color: #8b949e;">${escapeHtml(landedUrl)}</span>
+                <span style="margin-left: auto; color: #8b949e;">${elapsedMs}ms</span>
               </div>
               <div style="flex-grow: 1; padding: 18px; color: #f0f6fc; overflow: auto;">
                 <h3 style="margin-bottom: 8px; color: #58a6ff;">${escapeHtml(data.title || 'Live Browser Session')}</h3>
-                <p style="font-size: 0.82rem; color: #8b949e;">${escapeHtml(data.message)}</p>
+                <p style="font-size: 0.82rem; color: #8b949e;">Session ${escapeHtml(data.id)} (${escapeHtml(data.engine.toUpperCase())}, ${escapeHtml(data.persona)}) launched.</p>
                 <p style="font-size: 0.78rem; color: #8b949e; margin-top: 8px;">Capture a screenshot to render the live viewport PNG frame.</p>
               </div>
             </div>`;
         }
 
-        this.replaceSessionNetworkEvents(data.network_events, []);
         await this.refreshSessions();
+        await this.refreshNetwork(true);
       } catch (err) {
         this.logStudio(`[ERROR] ${(err as Error).message}`);
         if (viewportStatus) {
@@ -446,7 +459,23 @@ class SeleniumBaseWebStudio {
       });
     });
 
-    btnClear?.addEventListener('click', () => {
+    btnClear?.addEventListener('click', async () => {
+      const activeId = this.state.activeSessionId;
+      if (activeId) {
+        try {
+          const res = await fetch(`/api/sessions/${encodeURIComponent(activeId)}/network`, {
+            method: 'DELETE',
+          });
+          if (!res.ok) throw new Error(await readApiError(res));
+          const cleared: ClearNetworkResponse = await res.json();
+          if (cleared.cleared) {
+            this.logStudio(`[NETWORK] Cleared telemetry for ${cleared.id}`);
+          }
+        } catch (err) {
+          this.logStudio(`[NETWORK ERROR] ${(err as Error).message}`);
+          return;
+        }
+      }
       this.state.networkEvents = [];
       this.state.logEvents = [];
       this.state.totalBytes = 0;

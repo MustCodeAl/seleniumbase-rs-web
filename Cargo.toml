@@ -1,20 +1,20 @@
 [package]
 name = "seleniumbase-rs-web"
-version = "0.18.1"
+version = "0.19.0"
 edition = "2024"
+rust-version = "1.101"
 license = "MIT"
 description = "Web front end and interactive automation studio for seleniumbase-rs."
-repository = "https://github.com/MustCodeAl/seleniumbase-rs"
+repository = "https://github.com/MustCodeAl/seleniumbase-rs-web"
 publish = false
 
 [dependencies]
-seleniumbase-rs = { version = "0.18.0", git = "https://github.com/MustCodeAl/seleniumbase-rs", tag = "v0.18.0", features = ["cli"] }
-seleniumbase-rs-plugin-extractor = { version = "0.16.0", git = "https://github.com/MustCodeAl/seleniumbase-rs-plugins", tag = "v0.16.0" }
-actix-web = { version = "4", default-features = false, features = ["macros", "compress-brotli", "compress-gzip", "compress-zstd"] }
-actix-files = "0.7"
-actix-cors = "0.7"
+seleniumbase-rs = { version = "0.19.0", git = "https://github.com/MustCodeAl/seleniumbase-rs", tag = "v0.19.0", features = ["cli"] }
+seleniumbase-rs-plugin-crawler = { version = "0.19.1", git = "https://github.com/MustCodeAl/seleniumbase-rs-plugins", tag = "v0.19.1" }
+seleniumbase-rs-plugin-extractor = { version = "0.19.1", git = "https://github.com/MustCodeAl/seleniumbase-rs-plugins", tag = "v0.19.1" }
+axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio", "tracing"] }
+tower-http = { version = "0.6", features = ["compression-br", "compression-gzip", "compression-zstd", "cors", "fs"] }
 base64 = "0.23"
-scraper = { version = "0.29", default-features = false }
 url = "2.5"
 tsync = "3.1.0"
 serde = { version = "1.0", features = ["derive"] }
@@ -22,23 +22,50 @@ serde_json = "1.0"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
+[dev-dependencies]
+http-body-util = "0.1"
+tower = { version = "0.5", default-features = false, features = ["util"] }
+
 [lints.rust]
 ambiguous_negative_literals = "warn"
+missing_debug_implementations = "warn"
 redundant_lifetimes = "warn"
+rust_2018_idioms = { level = "warn", priority = -1 }
 trivial_numeric_casts = "warn"
 unsafe_code = "forbid"
+unsafe_op_in_unsafe_fn = "warn"
 unused_lifetimes = "warn"
 
 [lints.clippy]
-complexity = { level = "warn", priority = -1 }
-correctness = { level = "warn", priority = -1 }
-perf = { level = "warn", priority = -1 }
-style = { level = "warn", priority = -1 }
-suspicious = { level = "warn", priority = -1 }
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+unwrap_used = "warn"
+expect_used = "warn"
+panic_in_result_fn = "warn"
+missing_assert_message = "warn"
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+undocumented_unsafe_blocks = "warn"
+multiple_unsafe_ops_per_block = "warn"
+fn_params_excessive_bools = "warn"
+struct_excessive_bools = "warn"
+clone_on_ref_ptr = "warn"
+redundant_clone = "warn"
+rc_buffer = "warn"
+string_add = "warn"
+wildcard_imports = "warn"
+dbg_macro = "warn"
+todo = "warn"
+as_conversions = "warn"
+cast_possible_truncation = "warn"
+cast_sign_loss = "warn"
 disallowed_script_idents = "warn"
 empty_drop = "warn"
 empty_enum_variants_with_brackets = "warn"
 empty_structs_with_brackets = "warn"
 fn_to_numeric_cast_any = "warn"
-undocumented_unsafe_blocks = "warn"
 unnecessary_safety_doc = "warn"
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+module_inception = "allow"
+enum_glob_use = "allow"

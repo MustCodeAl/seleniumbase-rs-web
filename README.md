@@ -1,6 +1,6 @@
 # seleniumbase-rs-web
 
-Web front end and interactive automation studio for [seleniumbase-rs](https://github.com/MustCodeAl/seleniumbase-rs). Provides an Actix-Web API server backed by `sb_cdp`, `utilities::importer`, and `seleniumbase-rs-plugin-extractor`, plus a TypeScript UI for live session management, step execution, HTML extraction, crawling, and network inspection.
+Web front end and interactive automation studio for [seleniumbase-rs](https://github.com/MustCodeAl/seleniumbase-rs). Provides an Axum HTTP API server backed by `sb_cdp`, `utilities::importer`, `seleniumbase-rs-plugin-crawler`, and `seleniumbase-rs-plugin-extractor`, plus a TypeScript UI for live session management, step execution, HTML extraction, crawling, and network inspection.
 
 ## Setup
 
@@ -39,7 +39,9 @@ The server binds to `http://127.0.0.1:8080` by default and serves static assets 
 | `GET` | `/api/sessions` | List active managed `sb_cdp` browser sessions |
 | `POST` | `/api/sessions` | Launch a new managed `sb_cdp` browser session |
 | `DELETE` | `/api/sessions/{id}` | Close and remove a managed session |
+| `POST` | `/api/sessions/{id}/focus` | Focus an active managed session |
 | `GET` | `/api/sessions/{id}/network` | Fetch captured CDP network events for a session |
+| `DELETE` | `/api/sessions/{id}/network` | Clear captured CDP network and log telemetry for a session |
 | `GET` | `/api/network/events` | Fetch captured CDP network events for the active (or `?session_id=`) session |
 | `POST` | `/api/importer/convert` | Convert Python Selenium/SeleniumBase, Playwright, or Puppeteer scripts to Rust |
 | `POST` | `/api/extract/markdown` | Convert HTML or a live `sb_cdp` page to LLM-ready Markdown |
