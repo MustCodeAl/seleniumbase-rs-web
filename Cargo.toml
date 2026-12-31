@@ -13,10 +13,10 @@ seleniumbase-rs = { version = "0.19.0", git = "https://github.com/MustCodeAl/sel
 seleniumbase-rs-plugin-crawler = { version = "0.19.1", git = "https://github.com/MustCodeAl/seleniumbase-rs-plugins", tag = "v0.19.1" }
 seleniumbase-rs-plugin-extractor = { version = "0.19.1", git = "https://github.com/MustCodeAl/seleniumbase-rs-plugins", tag = "v0.19.1" }
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "query", "tokio", "tracing"] }
-tower-http = { version = "0.6", features = ["compression-br", "compression-gzip", "compression-zstd", "cors", "fs"] }
+tower-http = { version = "0.6", features = ["compression-gzip", "cors", "fs"] }
 base64 = "0.23"
 url = "2.5"
-tsync = "3.1.0"
+specta = { version = "2.0.0-rc.29", features = ["derive"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 tracing = "0.1"
@@ -24,6 +24,9 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [dev-dependencies]
 http-body-util = "0.1"
+specta-serde = "0.0.16"
+specta-typescript = "0.0.16"
+specta-util = "0.0.16"
 tower = { version = "0.5", default-features = false, features = ["util"] }
 
 [lints.rust]

@@ -20,12 +20,12 @@ use seleniumbase_rs::tokio::net::TcpListener;
 use seleniumbase_rs::tokio::sync::Semaphore;
 use seleniumbase_rs_plugin_extractor::html::PageMetadata;
 use serde::{Deserialize, Serialize};
+use specta::Type;
 use tower_http::compression::CompressionLayer;
 use tower_http::cors::CorsLayer;
 use tower_http::services::ServeDir;
 use tracing::{info, warn};
 use tracing_subscriber::{EnvFilter, FmtSubscriber};
-use tsync::tsync;
 
 use crate::handlers::api_router;
 use crate::sessions::{LogEventRecord, NetworkEventRecord, SessionInfoView, SessionManager};
@@ -62,36 +62,38 @@ fn resolve_max_ad_hoc_browsers_from(raw: Option<&str>) -> usize {
         .unwrap_or(DEFAULT_MAX_AD_HOC_BROWSERS)
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct ApiErrorResponse {
     pub error: String,
     pub code: String,
     pub status: u16,
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct HealthResponse {
     pub status: String,
     pub version: String,
     pub engine: String,
     pub active_sessions: usize,
+    #[serde(default)]
     pub active_session_id: Option<String>,
 }
 
-#[tsync]
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, Type)]
 pub struct CreateSessionRequest {
+    #[serde(default)]
     pub url: Option<String>,
+    #[serde(default)]
     pub engine: Option<String>,
+    #[serde(default)]
     pub persona: Option<String>,
+    #[serde(default)]
     pub headless: Option<bool>,
+    #[serde(default)]
     pub proxy: Option<String>,
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct SessionSummary {
     pub id: String,
     pub engine: String,
@@ -120,36 +122,32 @@ impl From<SessionInfoView> for SessionSummary {
     }
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct SessionListResponse {
+    #[serde(default)]
     pub active_session_id: Option<String>,
     pub sessions: Vec<SessionSummary>,
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct DeleteSessionResponse {
     pub closed: bool,
     pub id: String,
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct FocusSessionResponse {
     pub focused: bool,
     pub id: String,
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct ClearNetworkResponse {
     pub cleared: bool,
     pub id: String,
 }
 
-#[tsync]
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
 pub struct NetworkEventView {
     pub method: String,
     pub status: u16,
@@ -172,8 +170,7 @@ impl From<NetworkEventRecord> for NetworkEventView {
     }
 }
 
-#[tsync]
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, Serialize, Deserialize, Type)]
 pub struct LogEventView {
     pub level: String,
     pub source: String,
@@ -194,9 +191,9 @@ impl From<LogEventRecord> for LogEventView {
     }
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct NetworkEventsResponse {
+    #[serde(default)]
     pub session_id: Option<String>,
     pub events: Vec<NetworkEventView>,
     pub total_bytes: u64,
@@ -204,10 +201,10 @@ pub struct NetworkEventsResponse {
     pub logs: Vec<LogEventView>,
 }
 
-#[tsync]
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, Type)]
 pub struct ConvertRequest {
     pub source: String,
+    #[serde(default)]
     pub language: Option<String>,
     #[serde(default = "default_test_name")]
     pub test_name: String,
@@ -217,50 +214,66 @@ fn default_test_name() -> String {
     "web_converted_test".to_owned()
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct ConvertResponse {
     pub rust: String,
     pub diagnostics: Vec<DiagnosticView>,
     pub is_complete: bool,
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct DiagnosticView {
     pub line: usize,
     pub severity: String,
     pub message: String,
 }
 
-#[tsync]
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, Type)]
 pub struct ExtractRequest {
+    #[serde(default)]
     pub url: Option<String>,
+    #[serde(default)]
     pub html: Option<String>,
+    #[serde(default)]
     pub session_id: Option<String>,
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct MetadataView {
+    #[serde(default)]
     pub title: Option<String>,
+    #[serde(default)]
     pub description: Option<String>,
     pub keywords: Vec<String>,
+    #[serde(default)]
     pub canonical_url: Option<String>,
+    #[serde(default)]
     pub favicon: Option<String>,
+    #[serde(default)]
     pub author: Option<String>,
+    #[serde(default)]
     pub language: Option<String>,
+    #[serde(default)]
     pub charset: Option<String>,
+    #[serde(default)]
     pub og_title: Option<String>,
+    #[serde(default)]
     pub og_description: Option<String>,
+    #[serde(default)]
     pub og_image: Option<String>,
+    #[serde(default)]
     pub og_url: Option<String>,
+    #[serde(default)]
     pub og_type: Option<String>,
+    #[serde(default)]
     pub og_site_name: Option<String>,
+    #[serde(default)]
     pub twitter_card: Option<String>,
+    #[serde(default)]
     pub twitter_title: Option<String>,
+    #[serde(default)]
     pub twitter_description: Option<String>,
+    #[serde(default)]
     pub twitter_image: Option<String>,
 }
 
@@ -289,39 +302,45 @@ impl From<PageMetadata> for MetadataView {
     }
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct ExtractResponse {
     pub markdown: String,
     pub tables: Vec<TableView>,
+    #[serde(default)]
     pub metadata: Option<MetadataView>,
     pub html_bytes: usize,
     pub markdown_bytes: usize,
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct TableView {
     pub headers: Vec<String>,
     pub rows: Vec<Vec<String>>,
 }
 
-#[tsync]
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, Type)]
 pub struct ActionRunRequest {
+    #[serde(default)]
     pub url: Option<String>,
+    #[serde(default)]
     pub session_id: Option<String>,
+    #[serde(default)]
     pub engine: Option<String>,
+    #[serde(default)]
     pub persona: Option<String>,
+    #[serde(default)]
     pub headless: Option<bool>,
+    #[serde(default)]
     pub proxy: Option<String>,
+    #[serde(default)]
     pub action: Option<String>,
+    #[serde(default)]
     pub selector: Option<String>,
+    #[serde(default)]
     pub value: Option<String>,
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct ActionRunResponse {
     pub success: bool,
     pub session_id: String,
@@ -330,22 +349,25 @@ pub struct ActionRunResponse {
     pub status: u16,
     pub elapsed_ms: u64,
     pub message: String,
+    #[serde(default)]
     pub output: Option<String>,
     pub network_events: Vec<NetworkEventView>,
 }
 
-#[tsync]
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, Type)]
 pub struct ScreenshotRequest {
+    #[serde(default)]
     pub session_id: Option<String>,
+    #[serde(default)]
     pub url: Option<String>,
+    #[serde(default)]
     pub filename: Option<String>,
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct ScreenshotResponse {
     pub success: bool,
+    #[serde(default)]
     pub session_id: Option<String>,
     pub path: String,
     pub bytes: usize,
@@ -353,37 +375,42 @@ pub struct ScreenshotResponse {
     pub data_url: String,
 }
 
-#[tsync]
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, Type)]
 pub struct SolveCaptchaRequest {
+    #[serde(default)]
     pub session_id: Option<String>,
+    #[serde(default)]
     pub url: Option<String>,
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct SolveCaptchaResponse {
     pub success: bool,
     pub solved: bool,
+    #[serde(default)]
     pub session_id: Option<String>,
+    #[serde(default)]
     pub captcha: Option<String>,
+    #[serde(default)]
     pub evidence: Option<String>,
     pub attempts: u32,
     pub message: String,
 }
 
-#[tsync]
-#[derive(Debug, Deserialize, Serialize)]
+#[derive(Debug, Deserialize, Serialize, Type)]
 pub struct CrawlerRequest {
     pub url: String,
+    #[serde(default)]
     pub max_depth: Option<usize>,
+    #[serde(default)]
     pub max_pages: Option<usize>,
+    #[serde(default)]
     pub same_origin: Option<bool>,
+    #[serde(default)]
     pub use_sitemap: Option<bool>,
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct CrawledPage {
     pub url: String,
     pub depth: usize,
@@ -392,8 +419,7 @@ pub struct CrawledPage {
     pub status: u16,
 }
 
-#[tsync]
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Serialize, Deserialize, Type)]
 pub struct CrawlerResponse {
     pub pages_count: usize,
     pub frontier_remaining: usize,
@@ -1103,5 +1129,55 @@ mod tests {
         assert_eq!(parse_navigation_status(Some(0)), 0);
         assert_eq!(parse_navigation_status(Some(999)), 0);
         assert_eq!(parse_navigation_status(None), 0);
+    }
+
+    #[test]
+    fn typescript_bindings_match_checked_in_types() {
+        let types = specta::Types::default()
+            .register::<ApiErrorResponse>()
+            .register::<HealthResponse>()
+            .register::<CreateSessionRequest>()
+            .register::<SessionSummary>()
+            .register::<SessionListResponse>()
+            .register::<DeleteSessionResponse>()
+            .register::<FocusSessionResponse>()
+            .register::<ClearNetworkResponse>()
+            .register::<NetworkEventView>()
+            .register::<LogEventView>()
+            .register::<NetworkEventsResponse>()
+            .register::<ConvertRequest>()
+            .register::<ConvertResponse>()
+            .register::<DiagnosticView>()
+            .register::<ExtractRequest>()
+            .register::<MetadataView>()
+            .register::<ExtractResponse>()
+            .register::<TableView>()
+            .register::<ActionRunRequest>()
+            .register::<ActionRunResponse>()
+            .register::<ScreenshotRequest>()
+            .register::<ScreenshotResponse>()
+            .register::<SolveCaptchaRequest>()
+            .register::<SolveCaptchaResponse>()
+            .register::<CrawlerRequest>()
+            .register::<CrawledPage>()
+            .register::<CrawlerResponse>();
+        let remapped = specta_util::Remapper::new()
+            .dangerous_bigints_as_number()
+            .remap_types(types);
+        let exporter = specta_typescript::Typescript::default();
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/types.ts");
+        if std::env::var_os("SB_UPDATE_TYPES").is_some() {
+            exporter
+                .export_to(&path, &remapped, specta_serde::Format)
+                .expect("write src/types.ts via specta");
+        }
+        let rendered = exporter
+            .export(&remapped, specta_serde::Format)
+            .expect("render TypeScript bindings via specta");
+        let existing = std::fs::read_to_string(&path).expect("read checked-in src/types.ts");
+        assert_eq!(
+            existing, rendered,
+            "src/types.ts is out of date; run `mise run types` to regenerate via specta"
+        );
     }
 }

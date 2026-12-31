@@ -3,64 +3,78 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SeleniumBase-RS Studio</title>
+  <meta name="color-scheme" content="dark light">
+  <title>Browser Studio | SeleniumBase-RS Studio</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
   <div class="app-layout">
-    <!-- Sidebar Navigation -->
-    <aside class="sidebar" aria-label="Main Navigation">
+    <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+    <aside class="sidebar" id="studio-sidebar" aria-label="Workspace sidebar">
       <div class="brand">
         <div class="brand-text">
-          <h2>SeleniumBase-RS</h2>
+          <p class="brand-name">SeleniumBase-RS</p>
           <span class="version-label">v0.19.0 Studio</span>
         </div>
+        <button type="button" class="btn btn-secondary drawer-close-btn" id="btn-drawer-close" aria-label="Close navigation menu">
+          Close
+        </button>
       </div>
 
-      <nav class="nav-menu">
-        <button class="nav-item active" data-tab="studio">
-          Browser Studio
-        </button>
-        <button class="nav-item" data-tab="extractor">
-          AI Web Extractor
-        </button>
-        <button class="nav-item" data-tab="converter">
-          Code Converter
-        </button>
-        <button class="nav-item" data-tab="crawler">
-          Web Crawler
-        </button>
-        <button class="nav-item" data-tab="network">
-          CDP &amp; HAR Stream
-        </button>
+      <nav class="nav-menu" aria-label="Workspaces">
+        <div class="nav-tablist" role="tablist" aria-label="Studio workspaces" aria-orientation="vertical">
+          <button type="button" class="nav-item active" id="tab-studio" role="tab" aria-selected="true" aria-controls="pane-studio" tabindex="0" data-tab="studio">
+            Browser Studio
+          </button>
+          <button type="button" class="nav-item" id="tab-extractor" role="tab" aria-selected="false" aria-controls="pane-extractor" tabindex="-1" data-tab="extractor">
+            Web Extractor
+          </button>
+          <button type="button" class="nav-item" id="tab-converter" role="tab" aria-selected="false" aria-controls="pane-converter" tabindex="-1" data-tab="converter">
+            Code Converter
+          </button>
+          <button type="button" class="nav-item" id="tab-crawler" role="tab" aria-selected="false" aria-controls="pane-crawler" tabindex="-1" data-tab="crawler">
+            Web Crawler
+          </button>
+          <button type="button" class="nav-item" id="tab-network" role="tab" aria-selected="false" aria-controls="pane-network" tabindex="-1" data-tab="network">
+            CDP &amp; HAR Stream
+          </button>
+        </div>
       </nav>
 
       <div class="sidebar-footer">
         <div class="engine-indicator">
-          <span class="status-dot green"></span>
+          <span class="status-dot green" aria-hidden="true"></span>
           <span>Engine: <strong id="current-engine-label">UC Mode</strong></span>
         </div>
       </div>
     </aside>
 
-    <!-- Main Content Area -->
-    <main class="main-content">
-      <!-- Header Bar -->
+    <main class="main-content" id="main-content" tabindex="-1">
       <header class="topbar">
-        <div class="page-title">
-          <h1 id="tab-heading">Browser Studio</h1>
-          <p id="tab-subtitle">Visual browser automation and interactive step execution.</p>
+        <div class="topbar-start">
+          <button type="button" class="btn btn-secondary mobile-menu-btn" id="btn-mobile-menu" aria-expanded="false" aria-controls="studio-sidebar">
+            <svg class="menu-icon" aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M2.5 4.5h13M2.5 9h13M2.5 13.5h13" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+            <span>Menu</span>
+          </button>
+          <div class="page-title">
+            <h1 id="tab-heading">Browser Studio</h1>
+            <p id="tab-subtitle">Visual browser automation and interactive step execution.</p>
+          </div>
         </div>
         <div class="topbar-actions">
-          <button class="btn btn-secondary" id="btn-theme-toggle">Theme</button>
-          <a href="https://mustcodeal-seleniumbase-rs.docs7.io" target="_blank" rel="noopener" class="btn btn-outline">Documentation</a>
+          <button type="button" class="btn btn-secondary" id="btn-theme-toggle" aria-pressed="false" aria-label="Theme: toggle light mode">Theme</button>
+          <a href="https://mustcodeal-seleniumbase-rs.docs7.io" target="_blank" rel="noopener noreferrer" class="btn btn-outline">Documentation</a>
         </div>
       </header>
 
-      <!-- TAB 1: STUDIO -->
-      <section class="tab-pane active" id="pane-studio">
+      <!-- Tab 1: Browser Studio -->
+      <section class="tab-pane active" id="pane-studio" role="tabpanel" aria-labelledby="tab-studio">
         <div class="grid-2col">
-          <!-- Control Panel -->
           <div class="card">
             <h2>Session Configuration</h2>
             <div class="form-group">
@@ -69,7 +83,7 @@
             </div>
 
             <div class="form-row">
-              <div class="form-group">
+              <div class="form-group flex-grow">
                 <label for="studio-engine">Engine Mode (Pure CDP)</label>
                 <select id="studio-engine" class="form-select">
                   <option value="cdp">Pure CDP Mode (Fastest)</option>
@@ -77,7 +91,7 @@
                 </select>
               </div>
 
-              <div class="form-group">
+              <div class="form-group flex-grow">
                 <label for="studio-persona">OS Fingerprint Persona</label>
                 <select id="studio-persona" class="form-select">
                   <option value="windows" selected>Windows 11 / Chrome</option>
@@ -90,31 +104,30 @@
             </div>
 
             <div class="form-row">
-              <div class="form-group">
+              <div class="form-group flex-grow">
                 <label for="studio-proxy">Proxy Server (Optional)</label>
                 <input type="text" id="studio-proxy" class="form-input" placeholder="http://host:port or socks5://...">
               </div>
               <div class="form-group checkbox-group">
-                <label class="checkbox-label">
+                <label class="checkbox-label" for="studio-headless">
                   <input type="checkbox" id="studio-headless" checked> Headless Mode
                 </label>
               </div>
             </div>
 
             <div class="action-bar">
-              <button class="btn btn-primary" id="btn-studio-run">Launch Session</button>
-              <button class="btn btn-secondary" id="btn-studio-screenshot">Capture Screenshot</button>
-              <button class="btn btn-secondary" id="btn-studio-solve">Bypass Challenge</button>
+              <button type="button" class="btn btn-primary" id="btn-studio-run">Launch Session</button>
+              <button type="button" class="btn btn-secondary" id="btn-studio-screenshot">Capture Screenshot</button>
+              <button type="button" class="btn btn-secondary" id="btn-studio-solve">Bypass Challenge</button>
             </div>
 
             <hr class="divider mt-4 mb-3">
 
-            <!-- Interactive Step Automation Controller -->
             <h2>Execute Step Action</h2>
             <p class="section-desc mb-3">Run browser actions interactively against the active session without code.</p>
 
             <div class="form-row">
-              <div class="form-group" style="width: 160px;">
+              <div class="form-group field-action">
                 <label for="step-action">Action</label>
                 <select id="step-action" class="form-select">
                   <option value="click">Click Element</option>
@@ -138,24 +151,23 @@
                 <label for="step-value">Input Value (for Type or Assert)</label>
                 <input type="text" id="step-value" class="form-input" placeholder="Text to type or assert...">
               </div>
-              <div class="form-group" style="align-self: flex-end;">
-                <button class="btn btn-primary" id="btn-run-step">Run Step</button>
+              <div class="form-group form-action-end">
+                <button type="button" class="btn btn-primary" id="btn-run-step">Run Step</button>
               </div>
             </div>
           </div>
 
-          <!-- Viewport / Console Output -->
           <div class="card viewport-card">
             <div class="card-header">
               <h2>Live Viewport &amp; Inspection</h2>
-              <span class="badge" id="viewport-status">Ready</span>
+              <span class="badge" id="viewport-status" aria-live="polite">Ready</span>
             </div>
             <div class="viewport-placeholder" id="viewport-preview">
               <div class="empty-state">
-                <p>Click "Launch Session" to start automation and render preview.</p>
+                <p>No active browser session. Launch a session on the left to inspect screenshots and logs.</p>
               </div>
             </div>
-            <div class="log-stream" id="studio-logs">
+            <div class="log-stream" id="studio-logs" role="log" aria-live="polite">
               <div class="log-entry system">[SYSTEM] SeleniumBase-RS Web Studio initialized.</div>
             </div>
           </div>
@@ -166,23 +178,23 @@
             <h2>Active Browser Sessions</h2>
             <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-sessions">Refresh</button>
           </div>
-          <div id="studio-sessions-list">
-            <p class="section-desc" style="margin-bottom: 0;">No active browser sessions.</p>
+          <div id="studio-sessions-list" class="table-scroll" tabindex="0" role="region" aria-label="Active browser sessions">
+            <p class="section-desc mb-0">No active browser sessions. Launch a session above to manage it here.</p>
           </div>
         </div>
       </section>
 
-      <!-- TAB 2: AI WEB EXTRACTOR -->
-      <section class="tab-pane" id="pane-extractor">
+      <!-- Tab 2: Web Extractor -->
+      <section class="tab-pane" id="pane-extractor" role="tabpanel" aria-labelledby="tab-extractor" hidden>
         <div class="card">
-          <h2>AI Web Extraction Studio</h2>
-          <p class="section-desc">Extract token-efficient, LLM-ready Markdown and structured tables directly from live web pages using zero-copy PageArena.</p>
+          <h2>Web Extraction Studio</h2>
+          <p class="section-desc">Extract compact Markdown, structured tables, and metadata directly from live web pages using zero-copy PageArena.</p>
           <label for="extract-url" class="label-heading">Target URL</label>
           <div class="form-row">
             <input type="url" id="extract-url" class="form-input flex-grow" placeholder="https://example.com" value="https://en.wikipedia.org/wiki/Rust_(programming_language)">
-            <button class="btn btn-primary" id="btn-extract-markdown">Extract Markdown</button>
-            <button class="btn btn-secondary" id="btn-extract-table">Extract Tables</button>
-            <button class="btn btn-outline" id="btn-extract-metadata">Extract Metadata</button>
+            <button type="button" class="btn btn-primary" id="btn-extract-markdown">Extract Markdown</button>
+            <button type="button" class="btn btn-secondary" id="btn-extract-table">Extract Tables</button>
+            <button type="button" class="btn btn-outline" id="btn-extract-metadata">Extract Metadata</button>
           </div>
 
           <div class="metrics-strip mt-3">
@@ -204,7 +216,6 @@
             </div>
           </div>
 
-          <!-- Live Token Comparison Meter Bar -->
           <div class="token-meter-container mt-3" id="token-meter-box" style="display: none;">
             <div class="token-meter-labels font-mono">
               <span>Token Footprint Comparison</span>
@@ -215,8 +226,8 @@
               <div class="token-meter-fill-saved" id="token-bar-saved" style="width: 88%;"></div>
             </div>
             <div class="token-meter-legend">
-              <span class="legend-item"><span class="legend-swatch retained"></span> Markdown Retained Context</span>
-              <span class="legend-item"><span class="legend-swatch saved"></span> Pruned DOM Noise (88% Saved)</span>
+              <span class="legend-item"><span class="legend-swatch retained" aria-hidden="true"></span> Markdown Retained Context</span>
+              <span class="legend-item"><span class="legend-swatch saved" aria-hidden="true"></span> Pruned DOM Noise</span>
             </div>
           </div>
         </div>
@@ -224,24 +235,24 @@
         <div class="grid-2col mt-4">
           <div class="card">
             <div class="card-header">
-              <h2>LLM Markdown Output</h2>
-              <button class="btn btn-sm" id="btn-copy-markdown">Copy Markdown</button>
+              <h2>Markdown Output</h2>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-markdown">Copy Markdown</button>
             </div>
-            <pre class="code-view" id="markdown-output">Click "Extract Markdown" to generate clean LLM context.</pre>
+            <pre class="code-view" id="markdown-output">Click "Extract Markdown" to extract Markdown from the target URL.</pre>
           </div>
 
           <div class="card">
             <div class="card-header">
               <h2>Structured JSON Output</h2>
-              <button class="btn btn-sm" id="btn-copy-json">Copy JSON</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-json">Copy JSON</button>
             </div>
             <pre class="code-view json-view" id="structured-output">{}</pre>
           </div>
         </div>
       </section>
 
-      <!-- TAB 3: CODE CONVERTER -->
-      <section class="tab-pane" id="pane-converter">
+      <!-- Tab 3: Code Converter -->
+      <section class="tab-pane" id="pane-converter" role="tabpanel" aria-labelledby="tab-converter" hidden>
         <div class="card">
           <div class="card-header">
             <h2>Script to Rust Test Converter</h2>
@@ -249,7 +260,7 @@
           <p class="section-desc">Convert Python Selenium, SeleniumBase, Playwright, or Puppeteer scripts into idiomatic Rust tests using <code>sbrs import</code>.</p>
 
           <div class="form-row mt-3 mb-3">
-            <div class="form-group" style="width: 240px;">
+            <div class="form-group field-source-lang">
               <label for="converter-lang">Source Format</label>
               <select id="converter-lang" class="form-select">
                 <option value="python" selected>Python (SeleniumBase / BaseCase)</option>
@@ -261,21 +272,21 @@
             <div class="form-group flex-grow">
               <label for="converter-template">Sample Template</label>
               <select id="converter-template" class="form-select">
-                <option value="">-- Load Sample Script --</option>
+                <option value="">Select a sample script</option>
                 <option value="sb-basecase">SeleniumBase BaseCase - Login Test</option>
                 <option value="sb-uc">SeleniumBase UC Mode - Turnstile Verification</option>
                 <option value="pw-basic">Playwright TypeScript - Navigation &amp; Assertions</option>
                 <option value="pup-basic">Puppeteer - Page Screenshot &amp; Cookies</option>
               </select>
             </div>
-            <div class="form-group" style="align-self: flex-end;">
-              <button class="btn btn-primary" id="btn-run-convert">Convert Code</button>
+            <div class="form-group form-action-end">
+              <button type="button" class="btn btn-primary" id="btn-run-convert">Convert Code</button>
             </div>
           </div>
 
           <div class="grid-2col mt-4">
             <div>
-              <label for="converter-input" class="label-heading"><strong>Source Script</strong></label>
+              <label for="converter-input" class="label-heading">Source Script</label>
               <textarea id="converter-input" class="code-editor" rows="18" placeholder="from seleniumbase import BaseCase...">from seleniumbase import BaseCase
 
 class MyTest(BaseCase):
@@ -287,48 +298,47 @@ class MyTest(BaseCase):
 
             <div>
               <div class="card-header">
-                <label for="converter-output" class="label-heading"><strong>Generated Rust Test (seleniumbase-rs)</strong></label>
-                <button class="btn btn-sm" id="btn-copy-rust">Copy Rust</button>
+                <label for="converter-output" class="label-heading mb-0">Generated Rust Test (seleniumbase-rs)</label>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-copy-rust">Copy Rust</button>
               </div>
               <textarea id="converter-output" class="code-editor" rows="18" readonly placeholder="// Converted Rust test will appear here..."></textarea>
             </div>
           </div>
 
-          <!-- Diagnostics Area -->
           <div class="card mt-3" id="diagnostics-card" style="display: none;">
             <h3>Migration Diagnostics</h3>
-            <div class="diagnostics-list font-mono" id="diagnostics-list"></div>
+            <div class="diagnostics-list font-mono" id="diagnostics-list" role="region" aria-live="polite" aria-label="Migration diagnostics"></div>
           </div>
         </div>
       </section>
 
-      <!-- TAB 4: CRAWLER -->
-      <section class="tab-pane" id="pane-crawler">
+      <!-- Tab 4: Web Crawler -->
+      <section class="tab-pane" id="pane-crawler" role="tabpanel" aria-labelledby="tab-crawler" hidden>
         <div class="card">
           <h2>Web Crawler &amp; Sitemap Explorer</h2>
           <p class="section-desc">Discover sitemap paths, extract metadata, and crawl hierarchical site structures.</p>
           <div class="form-row">
-            <div class="form-group flex-grow" style="margin-bottom: 0;">
+            <div class="form-group flex-grow mb-0">
               <label for="crawler-start-url">Seed URL</label>
               <input type="url" id="crawler-start-url" class="form-input" placeholder="https://seleniumbase.io" value="https://seleniumbase.io">
             </div>
-            <div class="form-group" style="width: 110px; margin-bottom: 0;">
+            <div class="form-group field-num mb-0">
               <label for="crawler-max-depth">Max Depth</label>
               <input type="number" id="crawler-max-depth" class="form-input" min="1" max="5" value="2">
             </div>
-            <div class="form-group" style="width: 110px; margin-bottom: 0;">
+            <div class="form-group field-num mb-0">
               <label for="crawler-max-pages">Max Pages</label>
               <input type="number" id="crawler-max-pages" class="form-input" min="1" max="20" value="20">
             </div>
-            <div class="form-group" style="margin-bottom: 0;">
+            <div class="form-group form-action-end mb-0">
               <button type="button" class="btn btn-primary" id="btn-start-crawl">Start Crawl</button>
             </div>
           </div>
           <div class="form-row mt-3">
-            <label class="checkbox-label">
+            <label class="checkbox-label" for="crawler-same-origin">
               <input type="checkbox" id="crawler-same-origin" checked> Restrict to Same Origin
             </label>
-            <label class="checkbox-label">
+            <label class="checkbox-label" for="crawler-use-sitemap">
               <input type="checkbox" id="crawler-use-sitemap" checked> Discover /sitemap.xml
             </label>
           </div>
@@ -344,41 +354,43 @@ class MyTest(BaseCase):
             <span class="stat-label">Queue Length</span>
           </div>
           <div class="stat-card">
-            <span class="stat-num" id="stat-status">Idle</span>
+            <span class="stat-num" id="stat-status" aria-live="polite">Idle</span>
             <span class="stat-label">Crawler Status</span>
           </div>
         </div>
 
         <div class="card mt-4">
           <h2>Crawl Frontier &amp; Visited Links</h2>
-          <table class="data-table" id="crawl-table">
-            <thead>
-              <tr>
-                <th>Status</th>
-                <th>URL</th>
-                <th>Depth</th>
-                <th>Title</th>
-              </tr>
-            </thead>
-            <tbody id="crawl-tbody">
-              <tr>
-                <td colspan="4" class="text-center">No active crawl running.</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Crawl frontier and visited links">
+            <table class="data-table" id="crawl-table">
+              <thead>
+                <tr>
+                  <th scope="col">Status</th>
+                  <th scope="col">URL</th>
+                  <th scope="col">Depth</th>
+                  <th scope="col">Title</th>
+                </tr>
+              </thead>
+              <tbody id="crawl-tbody">
+                <tr>
+                  <td colspan="4" class="text-center">No crawl results yet. Enter a seed URL and click Start Crawl.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 
-      <!-- TAB 5: CDP STREAMING & HAR INSPECTOR -->
-      <section class="tab-pane" id="pane-network">
+      <!-- Tab 5: CDP Streaming and HAR Inspector -->
+      <section class="tab-pane" id="pane-network" role="tabpanel" aria-labelledby="tab-network" hidden>
         <div class="card">
           <div class="card-header">
             <div>
               <h2>CDP Streaming &amp; HAR Inspector</h2>
-              <p class="section-desc" style="margin-bottom: 0;">Live CDP network and console events captured during active browser sessions.</p>
+              <p class="section-desc mb-0">Live CDP network and console events captured during active browser sessions.</p>
             </div>
             <div class="topbar-actions">
-              <span class="badge badge-success" id="network-stream-status">Live (Polling)</span>
+              <span class="badge badge-success" id="network-stream-status" aria-live="polite">Live (Polling)</span>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-stream">Stream: Active</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-refresh-network">Refresh</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-network">Clear</button>
@@ -387,18 +399,17 @@ class MyTest(BaseCase):
             </div>
           </div>
 
-          <!-- CDP Telemetry Band -->
           <div class="telemetry-band mt-3 font-mono">
             <div class="telemetry-pill">
-              <span class="pill-dot green"></span>
+              <span class="pill-dot green" aria-hidden="true"></span>
               <span>Network.requestWillBeSent</span>
             </div>
             <div class="telemetry-pill">
-              <span class="pill-dot green"></span>
+              <span class="pill-dot green" aria-hidden="true"></span>
               <span>Network.responseReceived</span>
             </div>
             <div class="telemetry-pill">
-              <span class="pill-dot green"></span>
+              <span class="pill-dot green" aria-hidden="true"></span>
               <span>Log.entryAdded (<strong id="bidi-log-count">0</strong>)</span>
             </div>
             <div class="telemetry-stat" id="bidi-stats">
@@ -407,35 +418,36 @@ class MyTest(BaseCase):
             </div>
           </div>
 
-          <!-- Network Filter Bar -->
           <div class="filter-bar mt-3">
-            <button class="filter-btn active" data-filter="all">All</button>
-            <button class="filter-btn" data-filter="fetch">Fetch / XHR</button>
-            <button class="filter-btn" data-filter="document">Doc</button>
-            <button class="filter-btn" data-filter="script">JS</button>
-            <button class="filter-btn" data-filter="stylesheet">CSS</button>
-            <button class="filter-btn" data-filter="websocket">WebSocket</button>
+            <button type="button" class="filter-btn active" data-filter="all">All</button>
+            <button type="button" class="filter-btn" data-filter="fetch">Fetch / XHR</button>
+            <button type="button" class="filter-btn" data-filter="document">Doc</button>
+            <button type="button" class="filter-btn" data-filter="script">JS</button>
+            <button type="button" class="filter-btn" data-filter="stylesheet">CSS</button>
+            <button type="button" class="filter-btn" data-filter="websocket">WebSocket</button>
           </div>
 
-          <table class="data-table mt-3" id="network-table">
-            <thead>
-              <tr>
-                <th style="width: 80px;">Method</th>
-                <th style="width: 80px;">Status</th>
-                <th>URL</th>
-                <th style="width: 100px;">Type</th>
-                <th style="width: 90px;">Time</th>
-              </tr>
-            </thead>
-            <tbody id="network-tbody">
-              <tr>
-                <td colspan="5" class="text-center">No network events captured yet. Launch a session or step action to stream traffic.</td>
-              </tr>
-            </tbody>
-          </table>
+          <div class="table-scroll mt-3" tabindex="0" role="region" aria-label="Captured network events">
+            <table class="data-table" id="network-table">
+              <thead>
+                <tr>
+                  <th scope="col" class="col-method">Method</th>
+                  <th scope="col" class="col-status">Status</th>
+                  <th scope="col">URL</th>
+                  <th scope="col" class="col-type">Type</th>
+                  <th scope="col" class="col-time">Time</th>
+                </tr>
+              </thead>
+              <tbody id="network-tbody">
+                <tr>
+                  <td colspan="5" class="text-center">No network events captured yet. Launch a session or step action to stream traffic.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
 
           <h3 class="mt-4 mb-2">Live Console &amp; Log Events (<code>log.entryAdded</code>)</h3>
-          <div class="log-stream" id="network-log-stream">
+          <div class="log-stream" id="network-log-stream" role="log" aria-live="polite">
             <div class="log-entry">No browser console/log events captured yet.</div>
           </div>
         </div>

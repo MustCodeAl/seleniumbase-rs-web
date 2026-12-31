@@ -55,8 +55,8 @@ The server binds to `http://127.0.0.1:8080` by default and serves static assets 
 ## Development
 
 ```bash
-# Regenerate TypeScript API types from src/main.rs
-bun run tsync
+# Regenerate TypeScript API types from src/main.rs via specta
+mise run types
 
 # Type-check and build frontend assets into public/
 bun run typecheck
