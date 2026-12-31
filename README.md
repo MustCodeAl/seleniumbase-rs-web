@@ -55,8 +55,8 @@ The server binds to `http://127.0.0.1:8080` by default and serves static assets 
 ## Development
 
 ```bash
-# Regenerate TypeScript API types from src/main.rs
-bun run tsync
+# Regenerate TypeScript API types from src/main.rs via specta
+mise run types
 
 # Type-check and build frontend assets into public/
 bun run typecheck
@@ -66,3 +66,12 @@ bun run build
 rustfmt --edition 2024 --check src/*.rs
 unsloppy check --severity error
 ```
+
+## License
+
+Licensed under either of:
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
+
+at your option.

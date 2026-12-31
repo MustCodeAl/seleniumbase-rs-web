@@ -253,7 +253,7 @@ pub fn build_launch_options(
         builder = builder
             .webrtc_policy(WebRtcPolicy::DisableNonProxiedUdp)
             .shield_webrtc(true)
-            .no_tt(true);
+            .omit_test_type(true);
     }
 
     if let Some(proxy_addr) = proxy.map(str::trim).filter(|val| !val.is_empty()) {

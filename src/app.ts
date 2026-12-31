@@ -1,4 +1,4 @@
-// Web Studio controller; API types are generated from src/main.rs via tsync.
+// Web Studio controller; API types are generated from src/main.rs via specta.
 
 import {
   downloadNetworkHar,
@@ -130,8 +130,94 @@ class SeleniumBaseWebStudio {
     await this.refreshNetwork(true);
   }
 
+  private initDrawer(): { closeOnTabSelect: () => void } {
+    const sidebar = document.getElementById('studio-sidebar');
+    const backdrop = document.getElementById('drawer-backdrop');
+    const menuBtn = document.getElementById('btn-mobile-menu') as HTMLButtonElement | null;
+    const closeBtn = document.getElementById('btn-drawer-close') as HTMLButtonElement | null;
+    const mainContent = document.getElementById('main-content');
+    const mobileQuery = window.matchMedia('(max-width: 719px)');
+    let isDrawerOpen = false;
+
+    const syncViewport = (): void => {
+      if (!sidebar) return;
+      if (!mobileQuery.matches) {
+        isDrawerOpen = false;
+        sidebar.classList.remove('is-open');
+        sidebar.removeAttribute('role');
+        sidebar.removeAttribute('aria-modal');
+        sidebar.inert = false;
+        if (mainContent) mainContent.inert = false;
+        if (backdrop) backdrop.hidden = true;
+        document.body.classList.remove('drawer-open');
+        menuBtn?.setAttribute('aria-expanded', 'false');
+        return;
+      }
+      sidebar.inert = !isDrawerOpen;
+      if (mainContent) mainContent.inert = isDrawerOpen;
+    };
+
+    const openDrawer = (): void => {
+      if (!mobileQuery.matches || !sidebar || isDrawerOpen) return;
+      isDrawerOpen = true;
+      sidebar.inert = false;
+      sidebar.setAttribute('role', 'dialog');
+      sidebar.setAttribute('aria-modal', 'true');
+      sidebar.classList.add('is-open');
+      if (mainContent) mainContent.inert = true;
+      if (backdrop) backdrop.hidden = false;
+      document.body.classList.add('drawer-open');
+      menuBtn?.setAttribute('aria-expanded', 'true');
+      const focusTarget =
+        closeBtn ??
+        sidebar.querySelector<HTMLElement>('.nav-item[aria-selected="true"]') ??
+        sidebar.querySelector<HTMLElement>('.nav-item');
+      focusTarget?.focus();
+    };
+
+    const closeDrawer = (restoreFocus: boolean): void => {
+      if (!sidebar || !isDrawerOpen) return;
+      isDrawerOpen = false;
+      sidebar.classList.remove('is-open');
+      sidebar.removeAttribute('role');
+      sidebar.removeAttribute('aria-modal');
+      sidebar.inert = mobileQuery.matches;
+      if (mainContent) mainContent.inert = false;
+      if (backdrop) backdrop.hidden = true;
+      document.body.classList.remove('drawer-open');
+      menuBtn?.setAttribute('aria-expanded', 'false');
+      if (restoreFocus) {
+        menuBtn?.focus();
+      } else if (mobileQuery.matches) {
+        mainContent?.focus();
+      }
+    };
+
+    menuBtn?.addEventListener('click', () => {
+      if (isDrawerOpen) {
+        closeDrawer(true);
+      } else {
+        openDrawer();
+      }
+    });
+    closeBtn?.addEventListener('click', () => closeDrawer(true));
+    backdrop?.addEventListener('click', () => closeDrawer(true));
+    document.addEventListener('keydown', (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isDrawerOpen) {
+        event.preventDefault();
+        closeDrawer(true);
+      }
+    });
+    mobileQuery.addEventListener('change', syncViewport);
+    syncViewport();
+
+    return { closeOnTabSelect: () => closeDrawer(false) };
+  }
+
   private initNavigation(): void {
-    const navItems = document.querySelectorAll<HTMLButtonElement>('.nav-item');
+    const drawer = this.initDrawer();
+    const navItems = Array.from(document.querySelectorAll<HTMLButtonElement>('.nav-item'));
+    const tabPanes = Array.from(document.querySelectorAll<HTMLElement>('.tab-pane'));
     const tabHeading = document.getElementById('tab-heading');
     const tabSubtitle = document.getElementById('tab-subtitle');
 
@@ -141,8 +227,8 @@ class SeleniumBaseWebStudio {
         subtitle: 'Visual browser automation and interactive step execution.',
       },
       extractor: {
-        title: 'AI Web Extractor',
-        subtitle: 'Extract token-efficient, LLM-ready Markdown and structured tables.',
+        title: 'Web Extractor',
+        subtitle: 'Extract compact Markdown, structured tables, and metadata directly from live web pages.',
       },
       converter: {
         title: 'Code Converter',
@@ -158,40 +244,75 @@ class SeleniumBaseWebStudio {
       },
     };
 
-    navItems.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const target = btn.getAttribute('data-tab');
-        if (!target) return;
+    const activateTab = (btn: HTMLButtonElement, closeMobileDrawer: boolean): void => {
+      const target = btn.getAttribute('data-tab');
+      if (!target) return;
 
-        navItems.forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
+      navItems.forEach((b) => {
+        const isSelected = b === btn;
+        b.classList.toggle('active', isSelected);
+        b.setAttribute('aria-selected', String(isSelected));
+        b.tabIndex = isSelected ? 0 : -1;
+      });
 
-        document.querySelectorAll('.tab-pane').forEach((p) => p.classList.remove('active'));
-        const pane = document.getElementById(`pane-${target}`);
-        if (pane) pane.classList.add('active');
+      tabPanes.forEach((p) => {
+        const isActivePane = p.id === `pane-${target}`;
+        p.classList.toggle('active', isActivePane);
+        p.hidden = !isActivePane;
+      });
 
-        this.state.currentTab = target;
-        if (headings[target] && tabHeading && tabSubtitle) {
-          tabHeading.textContent = headings[target].title;
-          tabSubtitle.textContent = headings[target].subtitle;
+      this.state.currentTab = target;
+      if (headings[target] && tabHeading && tabSubtitle) {
+        tabHeading.textContent = headings[target].title;
+        tabSubtitle.textContent = headings[target].subtitle;
+        document.title = `${headings[target].title} | SeleniumBase-RS Studio`;
+      }
+      if (target === 'network') {
+        this.refreshNetwork(true).catch((err) => {
+          this.logStudio(`[NETWORK] Refresh failed: ${(err as Error).message}`);
+        });
+        if (this.state.isStreaming) {
+          this.startNetworkPolling();
         }
-        if (target === 'network') {
-          this.refreshNetwork(true).catch((err) => {
-            this.logStudio(`[NETWORK] Refresh failed: ${(err as Error).message}`);
-          });
-          if (this.state.isStreaming) {
-            this.startNetworkPolling();
-          }
-        } else {
-          this.stopNetworkPolling();
+      } else {
+        this.stopNetworkPolling();
+      }
+      if (closeMobileDrawer) {
+        drawer.closeOnTabSelect();
+      }
+    };
+
+    navItems.forEach((btn, index) => {
+      btn.addEventListener('click', () => activateTab(btn, true));
+      btn.addEventListener('keydown', (event: KeyboardEvent) => {
+        let nextIndex: number | null = null;
+        if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+          nextIndex = (index + 1) % navItems.length;
+        } else if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+          nextIndex = (index - 1 + navItems.length) % navItems.length;
+        } else if (event.key === 'Home') {
+          nextIndex = 0;
+        } else if (event.key === 'End') {
+          nextIndex = navItems.length - 1;
+        }
+        if (nextIndex === null) return;
+        event.preventDefault();
+        const nextBtn = navItems[nextIndex];
+        if (nextBtn) {
+          activateTab(nextBtn, false);
+          nextBtn.focus();
         }
       });
     });
 
     const themeToggle = document.getElementById('btn-theme-toggle');
-    themeToggle?.addEventListener('click', () => {
-      document.body.classList.toggle('light-theme');
-    });
+    if (themeToggle) {
+      themeToggle.setAttribute('aria-pressed', String(document.body.classList.contains('light-theme')));
+      themeToggle.addEventListener('click', () => {
+        const isLight = document.body.classList.toggle('light-theme');
+        themeToggle.setAttribute('aria-pressed', String(isLight));
+      });
+    }
   }
 
   private initStudio(): void {
@@ -265,7 +386,7 @@ class SeleniumBaseWebStudio {
         this.state.activeSessionId = data.id;
         this.state.isSessionActive = true;
         this.logStudio(
-          `[SESSION] ${data.id} ready (${elapsedMs}ms) — "${data.title || landedUrl}"`
+          `[SESSION] ${data.id} ready (${elapsedMs}ms): "${data.title || landedUrl}"`
         );
         if (viewportStatus) {
           viewportStatus.textContent = 'Active';

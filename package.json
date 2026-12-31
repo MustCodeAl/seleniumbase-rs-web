@@ -1,13 +1,13 @@
 {
   "name": "seleniumbase-rs-web",
-  "version": "0.19.0",
+  "version": "0.20.0",
   "description": "Interactive Web Studio & GUI for seleniumbase-rs",
   "type": "module",
   "scripts": {
     "build": "\"$npm_execpath\" build src/app.ts --outdir public --target browser --format esm --sourcemap=linked",
     "typecheck": "tsc --noEmit",
     "watch": "\"$npm_execpath\" build src/app.ts --outdir public --target browser --format esm --sourcemap=linked --watch",
-    "tsync": "tsync -i src/main.rs -o src/types.ts"
+    "types": "SB_UPDATE_TYPES=1 cargo nextest run -E 'test(typescript_bindings)'"
   },
   "devDependencies": {
     "typescript": "^7.1.2"

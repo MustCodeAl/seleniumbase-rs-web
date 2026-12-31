@@ -47,6 +47,11 @@ description = "Rustdoc with warnings as errors"
 env = { CARGO_BUILD_JOBS = "2", CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0", RUSTDOCFLAGS = "-D warnings" }
 run = "cargo doc --no-deps"
 
+[tasks.types]
+description = "Regenerate TypeScript API bindings from src/main.rs via specta"
+env = { CARGO_BUILD_JOBS = "2", CARGO_INCREMENTAL = "0", CARGO_PROFILE_DEV_DEBUG = "0", SB_UPDATE_TYPES = "1" }
+run = "cargo nextest run -E 'test(typescript_bindings)'"
+
 [tasks.typecheck]
 description = "The front end type-checks (tsc --noEmit, through Bun)"
 run = "bun run typecheck"
