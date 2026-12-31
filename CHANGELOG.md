@@ -4,6 +4,16 @@ All notable changes are listed here. The format follows [Keep a Changelog](https
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-31
+
+### Added
+
+- **Web Studio redesign (`design.md`, `public/index.html`, `public/style.css`, `src/app.ts`)**: Implemented the measured `design.md` spec with accessible ARIA tablist controls, skip link, mobile drawer with `inert` + focus restoration, WCAG AA dark/light contrast, and strict TypeScript bundling.
+
+### Changed
+
+- **TypeScript typegen & compression cleanup (`Cargo.toml`, `src/main.rs`, `src/types.ts`, `mise.toml`)**: Migrated TypeScript binding generation from `tsync` to `specta`, dropped `compression-br` and `compression-zstd` in favor of `compression-gzip`, pinned `seleniumbase-rs` and `seleniumbase-rs-plugins` to `v0.20.0`, and added Apache-2.0 alongside MIT (`LICENSE-MIT`, `LICENSE-APACHE`).
+
 ## [0.19.0] - 2026-12-29
 
 ### Fixed

@@ -1195,15 +1195,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "lock_api"
-version = "0.5.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "65d91b22da179613dcf4d6ec8349563f52a363f6849e03b00dd0a185ec4a59af"
-dependencies = [
- "scopeguard",
-]
-
-[[package]]
 name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1368,18 +1359,8 @@ version = "0.12.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "93857453250e3077bd71ff98b6a65ea6621a19bb0f559a85248955ac12c45a1a"
 dependencies = [
- "lock_api 0.4.14",
- "parking_lot_core 0.9.12",
-]
-
-[[package]]
-name = "parking_lot"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a9cf937ca4e1d0b7578784559063422fc39ae7c5a00f02471f2614d5486fd226"
-dependencies = [
- "lock_api 0.5.0",
- "parking_lot_core 0.10.0",
+ "lock_api",
+ "parking_lot_core",
 ]
 
 [[package]]
@@ -1390,19 +1371,7 @@ checksum = "2621685985a2ebf1c516881c026032ac7deafcda1a2c9b7850dc81e3dfcb64c1"
 dependencies = [
  "cfg-if",
  "libc",
- "redox_syscall 0.5.18",
- "smallvec",
- "windows-link 0.2.1",
-]
-
-[[package]]
-name = "parking_lot_core"
-version = "0.10.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9cfff060068cc18aa7815010fcaf80c68c7fb9e85fc7f5c0f9bf142c21d19826"
-dependencies = [
- "libc",
- "redox_syscall 0.9.5",
+ "redox_syscall",
  "smallvec",
  "windows-link 0.2.1",
 ]
@@ -1583,15 +1552,6 @@ name = "redox_syscall"
 version = "0.5.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed2bf2547551a7053d6fdfafda3f938979645c44812fbfcda098faae3f1a362d"
-dependencies = [
- "bitflags",
-]
-
-[[package]]
-name = "redox_syscall"
-version = "0.9.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "580c875845b41ecb1564ad1ae4703044cef774145e3d7a94dc2b3fa7c97868fd"
 dependencies = [
  "bitflags",
 ]
@@ -1870,8 +1830,8 @@ dependencies = [
 
 [[package]]
 name = "seleniumbase-rs"
-version = "0.19.0"
-source = "git+https://github.com/MustCodeAl/seleniumbase-rs?tag=v0.19.0#068ab47624e187928d94176780e540c9624dc6ff"
+version = "0.20.0"
+source = "git+https://github.com/MustCodeAl/seleniumbase-rs?tag=v0.20.0#5413d80ec115f8e315faa73b8ba68dec109bd25c"
 dependencies = [
  "anstream",
  "argon2",
@@ -1893,7 +1853,7 @@ dependencies = [
  "ring",
  "rustls",
  "scraper",
- "seleniumbase-rs-cert-trust 0.19.1 (git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?rev=170d960491cfa5ed86d1a6d7b3eb255244e3fa52)",
+ "seleniumbase-rs-cert-trust 0.20.0 (git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?rev=e520df135d2c763d5f0d9d2af26033b067ae06b1)",
  "seleniumbase-rs-converter",
  "serde",
  "serde_json",
@@ -1916,18 +1876,18 @@ dependencies = [
 
 [[package]]
 name = "seleniumbase-rs-cert-trust"
-version = "0.19.1"
-source = "git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?tag=v0.19.1#170d960491cfa5ed86d1a6d7b3eb255244e3fa52"
+version = "0.20.0"
+source = "git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?tag=v0.20.0#e520df135d2c763d5f0d9d2af26033b067ae06b1"
 
 [[package]]
 name = "seleniumbase-rs-cert-trust"
-version = "0.19.1"
-source = "git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?rev=170d960491cfa5ed86d1a6d7b3eb255244e3fa52#170d960491cfa5ed86d1a6d7b3eb255244e3fa52"
+version = "0.20.0"
+source = "git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?rev=e520df135d2c763d5f0d9d2af26033b067ae06b1#e520df135d2c763d5f0d9d2af26033b067ae06b1"
 
 [[package]]
 name = "seleniumbase-rs-converter"
-version = "0.19.0"
-source = "git+https://github.com/MustCodeAl/seleniumbase-rs?tag=v0.19.0#068ab47624e187928d94176780e540c9624dc6ff"
+version = "0.20.0"
+source = "git+https://github.com/MustCodeAl/seleniumbase-rs?tag=v0.20.0#5413d80ec115f8e315faa73b8ba68dec109bd25c"
 dependencies = [
  "serde",
  "serde_json",
@@ -1936,11 +1896,11 @@ dependencies = [
 
 [[package]]
 name = "seleniumbase-rs-plugin"
-version = "0.19.1"
-source = "git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?tag=v0.19.1#170d960491cfa5ed86d1a6d7b3eb255244e3fa52"
+version = "0.20.0"
+source = "git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?tag=v0.20.0#e520df135d2c763d5f0d9d2af26033b067ae06b1"
 dependencies = [
  "async-trait",
- "seleniumbase-rs-cert-trust 0.19.1 (git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?tag=v0.19.1)",
+ "seleniumbase-rs-cert-trust 0.20.0 (git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?tag=v0.20.0)",
  "serde",
  "serde_json",
  "thiserror",
@@ -1949,8 +1909,8 @@ dependencies = [
 
 [[package]]
 name = "seleniumbase-rs-plugin-crawler"
-version = "0.19.1"
-source = "git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?tag=v0.19.1#170d960491cfa5ed86d1a6d7b3eb255244e3fa52"
+version = "0.20.0"
+source = "git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?tag=v0.20.0#e520df135d2c763d5f0d9d2af26033b067ae06b1"
 dependencies = [
  "seleniumbase-rs-plugin",
  "serde",
@@ -1962,8 +1922,8 @@ dependencies = [
 
 [[package]]
 name = "seleniumbase-rs-plugin-extractor"
-version = "0.19.1"
-source = "git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?tag=v0.19.1#170d960491cfa5ed86d1a6d7b3eb255244e3fa52"
+version = "0.20.0"
+source = "git+https://github.com/MustCodeAl/seleniumbase-rs-plugins?tag=v0.20.0#e520df135d2c763d5f0d9d2af26033b067ae06b1"
 dependencies = [
  "scraper",
  "seleniumbase-rs-plugin",
@@ -1974,7 +1934,7 @@ dependencies = [
 
 [[package]]
 name = "seleniumbase-rs-web"
-version = "0.19.0"
+version = "0.20.0"
 dependencies = [
  "axum",
  "base64",
@@ -2263,7 +2223,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ffa8a5dbe8b3f0bbe29d4c3225daafaeead63afdc1b65fc4c01a1384166038e6"
 dependencies = [
  "new_debug_unreachable",
- "parking_lot 0.12.5",
+ "parking_lot",
  "phf_shared",
  "precomputed-hash",
 ]
@@ -2470,7 +2430,6 @@ dependencies = [
  "bytes",
  "libc",
  "mio",
- "parking_lot 0.13.0",
  "pin-project-lite",
  "signal-hook-registry",
  "socket2",
